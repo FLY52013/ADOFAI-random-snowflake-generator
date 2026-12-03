@@ -1,0 +1,3850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>ADOFAI 雪花生成器 · 无限随机版 v4.1.0</title>
+<style>
+:root{--bg:#0f1419;--card:#161b22;--bd:#30363d;--fg:#e6edf3;--mut:#8b949e;--acc:#58a6ff;--grn:#238636;--gold:#d29922;--pur:#8a5cd9;--red:#da3633}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);max-width:1100px;margin:0 auto;font-size:13px;line-height:1.5}
+h1{font-size:17px;margin:0 0 14px;font-weight:600}
+h1 span{font-size:12px;color:var(--mut);font-weight:400;margin-left:8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:12px;margin-bottom:12px}
+.card h2{font-size:13px;margin:0 0 10px;color:var(--acc);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.row:last-child{margin-bottom:0}
+.row label{display:flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer}
+input,select,button,textarea{background:#0d1117;border:1px solid var(--bd);color:var(--fg);border-radius:6px;padding:5px 9px;font-size:12.5px;font-family:inherit;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+input[type=number]{width:80px}
+input[type=checkbox],input[type=radio]{width:auto;padding:0;cursor:pointer;accent-color:var(--acc)}
+button{cursor:pointer;transition:.15s}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--grn);border-color:var(--grn);color:#fff}
+button.primary:hover{background:#2ea043}
+button.gold{background:var(--gold);border-color:var(--gold);color:#000}
+button.gold:hover{background:#e3ac2b}
+button.insert{background:linear-gradient(135deg,#8a5cd9,#6b3db5);border-color:#8a5cd9;color:#fff}
+button.insert:hover{filter:brightness(1.1)}
+button.danger{background:#3a1717;border-color:#7a2424;color:#f8a5a5}
+button.danger:hover{background:#4a1c1c;border-color:#a33}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;padding:7px 10px}
+.tabs button.active{background:var(--acc);border-color:var(--acc);color:#fff}
+.preview{position:relative;height:400px;background:#0a0c14;border-radius:6px;overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.preview:active{cursor:grabbing}
+.preview canvas{width:100%;height:100%;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.grid .item{background:#0d1117;border:1px solid var(--bd);border-radius:6px;padding:8px;text-align:center}
+.grid .item canvas{width:100%;height:auto;border-radius:4px;background:#0a0c14}
+.grid .item p{font-size:11px;color:var(--mut);margin:6px 0;word-break:break-all}
+.grid .item .btns{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.grid .item .btns button{font-size:11px;padding:3px 7px}
+.stat{font-size:12px;color:var(--mut);line-height:1.7;margin-top:8px;word-break:break-all}
+.result{background:#0d1117;border:1px solid var(--bd);border-radius:6px;padding:10px;font-family:Consolas,monospace;font-size:11.5px;max-height:180px;overflow:auto;white-space:pre;margin-top:8px;color:#c9d1d9}
+.hint{font-size:11.5px;color:var(--mut);margin-top:4px}
+.hidden{display:none !important}
+.saved-list{margin-top:8px;padding:8px;background:#0d1117;border:1px solid var(--bd);border-radius:6px;font-size:12px;max-height:140px;overflow:auto}
+.saved-item{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px dashed var(--bd)}
+.saved-item:last-child{border-bottom:none}
+.saved-item .tag{background:var(--gold);color:#000;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:600}
+.saved-item .info{flex:1;color:var(--mut);font-size:11.5px;word-break:break-all}
+.saved-item button{font-size:11px;padding:2px 6px}
+details.card summary{cursor:pointer;font-size:13px;color:var(--acc);padding:2px 0;font-weight:600}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::before{content:'▶ ';font-size:10px;transition:.15s;display:inline-block}
+details.card[open] summary::before{transform:rotate(90deg)}
+details.card div{font-size:12px;color:var(--mut);line-height:1.8;padding:8px 0 0;border-top:1px dashed var(--bd);margin-top:8px}
+details.card div p{margin:6px 0}
+details.card div b{color:#c9d1d9}
+
+/* ====== 16向 圆盘样式 ====== */
+.dial-container { position: relative; width: 280px; height: 280px; margin: 0 auto; }
+.dial-btn { 
+  position: absolute; width: 44px; height: 44px; border-radius: 50%; 
+  background: #1c2128; border: 1px solid #30363d; 
+  font-size: 15px; font-weight: bold; 
+  display: flex; align-items: center; justify-content: center; 
+  transform: translate(-50%, -50%); padding: 0; line-height: 1;
+  transition: all 0.2s;
+}
+.dial-btn:hover { background: #30363d; border-color: #58a6ff; z-index: 10; }
+.dial-btn:active { background: #58a6ff; color: #fff; border-color: #58a6ff; }
+.dial-center { 
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); 
+  width: 64px; height: 64px; border-radius: 50%; 
+  background: #3a1717; border: 1px solid #7a2424; color: #f8a5a5; 
+  font-weight: bold; font-size: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center; 
+  padding: 0; z-index: 10;
+}
+.dial-center:hover { background: #4a1c1c; border-color: #a33; }
+
+/* 隐藏多余角度的按钮 */
+.dial-btn.minor { opacity: 0; pointer-events: none; transform: translate(-50%, -50%) scale(0.5); }
+.dial-container.show-shift .dial-btn.minor { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+
+/* ====== 摇杆模式（360° 任意角） ====== */
+.dial-container.joystick .dial-btn { opacity: 0 !important; pointer-events: none !important; }
+.dial-container.joystick .dial-center { opacity: 0.22; pointer-events: none; }
+#joySvg { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:5; display:none; }
+.dial-container.joystick #joySvg { display:block; }
+#joyKnob { position:absolute; width:42px; height:42px; border-radius:50%;
+  background:#5de0b8; border:2px solid #0d1117; box-shadow:0 0 12px rgba(93,224,184,.7);
+  transform:translate(-50%,-50%); z-index:8; display:none; pointer-events:none; }
+.dial-container.joystick #joyKnob { display:block; }
+#joyHit { position:absolute; left:0; top:0; width:100%; height:100%; z-index:7; display:none;
+  touch-action:none; cursor:crosshair; border-radius:50%; }
+.dial-container.joystick #joyHit { display:block; }
+.joy-readout { font-size:22px; font-weight:bold; color:#5de0b8; min-width:78px; text-align:center; }
+.joy-controls { display:none; }
+.joy-controls.on { display:flex; }
+#joystickPlaceBtn { background:#1f6f4f; color:#fff; font-weight:bold; }
+#joystickToggle { background:#21304a; }
+/* ====== 悬浮角落摇杆（不遮挡中间预览） ====== */
+.float-joy { position:absolute; left:12px; bottom:12px; width:104px; height:104px;
+  border-radius:50%; background:rgba(20,28,40,.55); border:2px solid rgba(120,160,255,.32);
+  box-shadow:inset 0 0 14px rgba(0,0,0,.5); touch-action:none; z-index:30; display:none; }
+.float-joy.on { display:block; }
+.float-knob { position:absolute; left:50%; top:50%; width:46px; height:46px; margin:-23px 0 0 -23px;
+  border-radius:50%; background:radial-gradient(circle at 35% 30%,#7ff0c4,#2eb887);
+  border:2px solid #0d1117; box-shadow:0 2px 10px rgba(0,0,0,.6); pointer-events:none; }
+.float-deg { position:absolute; left:50%; top:-24px; transform:translateX(-50%);
+  font-size:15px; font-weight:bold; color:#7dffb8; white-space:nowrap; text-shadow:0 1px 3px #000; }
+.float-place, .float-undo { position:absolute; z-index:30; border:none; border-radius:10px;
+  color:#fff; font-size:14px; font-weight:bold; padding:10px 12px; display:none;
+  box-shadow:0 2px 8px rgba(0,0,0,.5); }
+.float-place { right:12px; bottom:44px; background:#2e9e63; }
+.float-undo  { right:12px; bottom:12px; background:#5a3a3a; font-size:13px; padding:6px 12px; }
+.float-place.on, .float-undo.on { display:block; }
+/* ====== 电脑端：鼠标停在预览图上时隐藏悬浮摇杆（触屏不受影响） ====== */
+.float-joy.on.joy-hide, .float-place.on.joy-hide, .float-undo.on.joy-hide { display:none !important; }
+</style>
+</head>
+<body>
+<h1>ADOFAI 雪花生成器 <span>v4.1.0 · 手绘模板正式版：出的就是你画的那朵（B 面板「手绘保真分配」：填总轨道数自动按源瓣数 × 源格数分配 / 镜像左右对称·画右半补左半 / 重采样只改密度不改形状 / 换瓣数不拧形） · v3.9.1 🎨手绘模板可进随机池(任意物量还原) · 轨道编号字号自适应+重叠自动抽稀 · 插入雪花自动定位 · 冰晶等风格内造型子族(可锁定) · 全局旋转实时生效 · 手绘D摇杆(电脑右键选角度/左键放置+自定义角度输入+双指并行) · 悬浮摇杆跟随鼠标/触摸自动显隐(手机接键鼠等同电脑)</span></h1>
+
+<div class="card" id="importCard">
+  <h2>① 导入谱面（可选）</h2>
+  <div class="row">
+    <button class="primary" id="importBtn">导入 .adofai 文件</button>
+    <input type="file" id="fileInput" accept=".adofai,.json" hidden>
+    <span class="hint" id="fileInfo">未导入。可直接生成独立雪花谱面，或导入已有谱面把雪花插进去。</span>
+  </div>
+  <div class="row hidden" id="importOptions">
+    <label>轨道角度 <input type="number" id="initAngle" value="0" step="any" style="width:70px">°</label>
+    <label>插入到第 <input type="number" id="insertTrack" value="0" min="0" step="1" style="width:70px"> 轨之后 <span class="hint" style="margin:0">（0=末尾）</span></label>
+    <button id="confirmOptions" class="primary">确认修改</button>
+    <button id="resetImport">重置导入</button>
+  </div>
+  <div class="hint" id="insertHint" style="display:none;">
+    流程：① 输入插入位置 → ② 生成雪花 → ③ 点「插入雪花」（草稿）→ ④ 满意后点「保存当前雪花」→ ⑤ 再输入新位置继续插入其他雪花。<br>
+    <b>自动朝向</b>：插入时雪花的尖端会自动对齐插入位置前一条轨道的走向——谱面在哪边行驶，雪花就朝哪边，无需手动切换方向。
+  </div>
+</div>
+
+<div class="card hidden" id="importPreviewCard">
+  <h2>② 导入谱面预览 <span id="previewStatus" style="font-size:11px;color:var(--mut);font-weight:400;margin-left:8px;"></span></h2>
+  <div class="preview" id="ipWrap"><canvas id="ipCanvas"></canvas></div>
+  <div class="row" style="margin-top:8px">
+    <button id="ipZoomIn">放大 +</button>
+    <button id="ipZoomOut">缩小 −</button>
+    <button id="ipZoomReset">重置视图</button>
+    <label style="margin-left:8px;color:#8b949e;cursor:pointer;font-size:12px"><input type="checkbox" id="ipShowNums" style="vertical-align:-2px;margin-right:3px">显示轨道编号</label>
+    <span class="hint">滚轮缩放 / 拖动平移 / 双指缩放 / 双击重置</span>
+  </div>
+  <div class="row" style="margin-top:8px;align-items:center;">
+    <button class="gold" id="saveDraft">保存当前雪花</button>
+    <button id="undoStep">撤销上一步</button>
+    <span class="hint" id="draftInfo" style="margin-left:6px;">当前草稿：无</span>
+  </div>
+  <div class="saved-list" id="savedList">暂无已保存的雪花</div>
+</div>
+
+<div class="card">
+  <h2>③ 雪花参数</h2>
+  <div class="tabs">
+    <button class="active" id="tabA" data-tab="A">A · 瓣数 × 每格</button>
+    <button id="tabB" data-tab="B">B · 总轨道数</button>
+    <button id="tabC" data-tab="C">C · 批量预览</button>
+    <button id="tabD" data-tab="D">D · 自定义手绘</button>
+  </div>
+
+  <div id="panelA">
+    <div class="row">
+      <label>瓣数
+        <select id="petals">
+          <option>4</option><option>6</option><option selected>8</option><option>12</option>
+          <option>16</option><option>24</option><option>32</option><option value="custom">自定义</option>
+        </select>
+      </label>
+      <input type="number" id="customPetals" value="10" min="2" max="64" disabled style="width:70px">
+      <label>每格轨道数 <input type="number" id="perPetal" value="8" min="1" max="256"></label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="customAngleMode"> 自定义第一瓣角度（关闭=随机）</label>
+    </div>
+    <div class="hidden" id="customAngleWrap">
+      <textarea id="customAngles" rows="2" style="width:100%" placeholder="逗号/空格分隔，个数 = 每格轨道数"></textarea>
+      <div class="hint" id="customAngleHint"></div>
+    </div>
+  </div>
+
+  <div id="panelB" class="hidden">
+    <div class="row">
+      <label>随机总轨道数 <input type="number" id="totalTracks" value="128" min="6" max="4096"></label>
+      <label><input type="checkbox" id="hdFidelity" checked> 🎨 手绘保真分配（按源瓣数/源格数定分配）</label>
+    </div>
+    <div class="hint">只填总数，自动拆分成「瓣数 × 每格轨道数」。任意数值都会智能匹配到最接近、最好看的比例。</div>
+    <div class="hint" id="bHdHint"></div>
+  </div>
+
+  <div id="panelC" class="hidden">
+    <div class="row">
+      <label>总轨道数 <input type="number" id="cTotal" value="128" min="6" max="4096"></label>
+      <label>预览数量 <input type="number" id="cCount" value="4" min="1" max="24"></label>
+      <button class="primary" id="cGen">生成预览</button>
+      <button id="cRefresh">换一批</button>
+    </div>
+    <div class="grid" id="cGrid"></div>
+  </div>
+
+  <div id="panelD" class="hidden">
+    <div class="row" style="align-items: flex-start; gap: 20px;">
+      <!-- 左边：手绘画布与圆盘 -->
+      <div style="flex: 1; min-width: 300px; max-width: 350px;">
+        <div class="preview" style="height: 250px; margin-bottom: 4px; background:#0d1117; position:relative;" id="customWrap">
+          <canvas id="cpCanvas"></canvas>
+          <div id="floatJoy" class="float-joy">
+            <div id="floatDeg" class="float-deg">0°</div>
+            <div id="floatKnob" class="float-knob"></div>
+          </div>
+          <button id="floatPlace" class="float-place">📍 放置</button>
+          <button id="floatUndo" class="float-undo">↶ 撤销</button>
+        </div>
+        
+        <!-- 自动镜像开关已移到画布下方 -->
+        <div class="row" style="justify-content: center; margin-top: 8px; margin-bottom: 4px;">
+          <label style="font-weight: bold; color: var(--acc); font-size: 14px; display: flex; align-items: center; gap: 6px;">
+            <input type="checkbox" id="autoMirror"> 
+            <span>开启自动镜像（画一半自动补对称另一半，补出的格数计入完整一瓣）</span>
+          </label>
+        </div>
+        <div class="hint" style="text-align: center; margin-bottom: 12px;">
+          ✅ 勾选：画右半边补全左边。❌ 不勾选：画的就是完整一瓣。<br>
+          画到边缘自动跟随，支持按键 (WASD/QEZC / Shift扩展)，或开启🕹️摇杆模式拖任意角度
+        </div>
+
+        <!-- 16 向圆盘 / 摇杆 -->
+        <div class="dial-container" id="dialContainer">
+          <button id="customUndoBtn" class="dial-center">撤销<br>↶</button>
+          <!-- JS 将在此动态插入 16 个按钮 -->
+          <svg id="joySvg" viewBox="0 0 280 280"><line id="joyLine" x1="140" y1="140" x2="245" y2="140" stroke="#5de0b8" stroke-width="3" stroke-dasharray="6 4"/><text x="140" y="26" text-anchor="middle" fill="#8b949e" font-size="12">360° 任意角</text></svg>
+          <div id="joyKnob"></div>
+          <div id="joyHit"></div>
+        </div>
+
+        <!-- 摇杆模式切换 -->
+        <div class="row" style="justify-content:center; margin-top:8px;">
+          <button id="joystickToggle" style="flex:1;">🕹️ 开启摇杆模式（360° 任意角）</button>
+        </div>
+        <div class="row joy-controls" id="joyControls" style="justify-content:center; gap:10px; margin-top:8px; align-items:center;">
+          <input type="number" id="joyAngleInput" class="joy-readout" value="0" min="0" max="359.9" step="0.1" style="background:#0d1117;color:#5de0b8;border:1px solid #2a3a55;border-radius:8px;text-align:center;">°
+          <button id="joystickPlaceBtn">📍 放置轨道</button>
+          <button id="joyUndoBtn">↶ 撤销</button>
+        </div>
+        <div class="hint" id="joyTip" style="text-align:center; margin-top:6px; display:none;">
+          左手拖<b>左下角摇杆</b>选方向（可同时进行右手点放置/撤销），或在下方数值框直接输入角度；预览框实时显示轨道走向，松开摇杆不会自动放置，须点确定才放。<br>
+          电脑：在预览框内<b>长按右键</b>把鼠标指向哪边就是哪边角度，<b>单击左键</b>放置轨道；手机：点右下角<b>「📍 放置」</b>。
+        </div>
+
+        <!-- 显示 Shift 更多角度开关 -->
+        <div class="row" style="justify-content: center; margin-top: 10px;">
+          <label><input type="checkbox" id="showShiftAngles"> 显示 Shift 扩展角度</label>
+        </div>
+
+        <div class="row" style="justify-content: center; margin-top: 8px;">
+          <button id="customClearBtn" style="width: 100%;">🗑️ 清空画布</button>
+        </div>
+      </div>
+      
+      <!-- 右边：参数控制 -->
+      <div style="flex: 1; min-width: 250px;">
+        <div class="row" style="margin-top: 12px;">
+          <label>瓣数 <input type="number" id="customPetalsCount" value="8" min="2" max="64" style="width:70px"></label>
+        </div>
+        <div class="row">
+          <label>填充方向
+            <select id="customDir">
+              <option value="-1">顺时针</option>
+              <option value="1">逆时针</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>内外圈
+            <select id="customCircle">
+              <option value="0">内圈</option>
+              <option value="1">外圈</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label>BPM <input type="number" id="customBpm" value="100" step="any" style="width:70px"></label>
+        </div>
+        
+        <!-- D 选项卡专属匀速模式 -->
+        <div class="row">
+          <label>匀速模式
+            <select id="customSpeedMode">
+              <option value="Bpm">BPM 模式</option>
+              <option value="Multiplier">倍频器（Multiplier）</option>
+            </select>
+          </label>
+        </div>
+        
+        <!-- D 选项卡专属：全局旋转（实时生效，与底层 globalRotOffset 双向同步） -->
+        <div class="row">
+          <label id="wrapCustomRot">全局旋转<span style="color:var(--grn)">(实时)</span>
+            <input type="number" id="customGlobalRot" value="90" step="any" style="width:60px">°
+          </label>
+          <span class="hint">改这里立即旋转已生成的雪花；生成前设定则下次生效率。</span>
+        </div>
+
+        <div class="row" style="margin-top: 16px;">
+          <button class="primary" id="customGenBtn" style="width:100%; padding: 10px; font-size: 15px;">✨ 填充并生成雪花</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 记忆模式面板 -->
+    <details id="memoryWrap" style="margin-top: 12px; border-top: 1px dashed var(--bd); padding-top: 12px;">
+      <summary style="cursor: pointer; color: var(--acc); font-weight: bold; font-size: 14px; outline: none;">📁 记忆模式（已记录的手绘雪花）</summary>
+      <div id="memoryGrid" class="grid" style="margin-top: 8px;">
+        <!-- 缩略图会动态生成在这里 -->
+      </div>
+    </details>
+  </div>
+
+  <div class="row" style="margin-top:12px; border-top: 1px dashed var(--bd); padding-top: 12px;">
+    <label id="wrapDir">旋转
+      <select id="dir">
+        <option value="-1">负角度（顺时针）</option>
+        <option value="1">正角度（逆时针）</option>
+      </select>
+    </label>
+    <label id="wrapRotOffset">全局旋转<span style="color:var(--grn)">(实时)</span>
+      <input type="number" id="globalRotOffset" value="90" step="any" style="width:60px">°
+    </label>
+    <label id="wrapStyle">风格
+      <select id="style">
+        <option value="auto">完全随机</option>
+        <option value="crystal">冰晶折角</option>
+        <option value="petal">圆润花瓣</option>
+        <option value="spike">尖锐菱角</option>
+        <option value="wavy">波浪花瓣</option>
+        <option value="spiro">螺旋星轮</option>
+        <option value="irregular">不规则雪花</option>
+        <option value="magic">魔法阵</option>
+        <option value="harmony">谐波花瓣</option>
+        <option value="burst">放射星芒</option>
+        <option value="lace">多层蕾丝</option>
+        <option value="peaks">群峰花瓣</option>
+        <option value="zag">折线雷纹</option>
+        <option value="pleat">百褶风琴</option>
+        <option value="sawtooth">锯齿闪电</option>
+        <option value="tire">轮胎轮缘</option>
+        <option value="frost">小雾亮雪花</option>
+        <option value="fern">羽状蕨叶</option>
+        <option value="web">蛛网涟漪</option>
+        <option value="bead">珠链雪晶</option>
+        <option value="quatrefoil">四叶纹章</option>
+        <option value="shell">扇贝涟漪</option>
+        <option value="dendrite">树枝结晶</option>
+        <option value="ripple">多重涟漪</option>
+        <option value="hook">弯钩雪刺</option>
+        <option value="star">放射星芒针</option>
+        <option value="crown">王冠齿瓣</option>
+        <option value="tulip">郁金香杯瓣</option>
+        <option value="gear">齿轮棱瓣</option>
+        <option value="droplet">水滴串珠</option>
+        <option value="featherfin">羽鳍密齿</option>
+        <option value="lotus">莲花尖瓣</option>
+        <option value="lozenge">菱格星瓣</option>
+        <option value="bubble">气泡簇瓣</option>
+        <option value="antler">鹿角对称叉</option>
+        <option value="spiralarm">涡卷旋臂</option>
+        <option value="twinwave">双层浪瓣</option>
+        <option value="handdrawn">🎨 手绘模板</option>
+      </select>
+    </label>
+    <label id="wrapSubFam">造型子族
+      <select id="subFam" style="max-width:150px"><option value="rand">随机（默认）</option></select>
+    </label>
+    <label id="wrapPrecision">精度
+      <select id="precision">
+        <option value="1">整数</option>
+        <option value="0.1">0.1</option>
+        <option value="0.01" selected>0.01</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="row">
+    <label><input type="checkbox" id="straightEnds" checked> 首尾各加 3 格直线</label>
+    <label id="wrapRandomSeed"><input type="checkbox" id="randomSeed" checked> 随机种子</label>
+    <input type="text" id="seed" placeholder="种子" style="width:170px" disabled>
+  </div>
+  <div class="row" id="rowAntiRepeat">
+    <label><input type="checkbox" id="antiRepeat" checked> 智能防重复（连续生成不撞脸）</label>
+    <label>去重窗口 <input type="number" id="reRepeatWin" value="40" min="5" max="300" style="width:64px"> 张</label>
+    <label>去重强度 <input type="number" id="reRepeatDiff" value="4" min="1" max="20" style="width:52px"> <span title="数值越大越严格：新雪花与最近若干张至少要有这么多个轮廓采样点不同，越接近越大差异">逼差异</span></label>
+    <button id="clearRepeatBtn" title="清空历史，重新开始去重">清空去重历史</button>
+  </div>
+  <div class="hint" id="hintSubFamAnti">💡 造型子族（风格上方的下拉）：锁定某个子族后，随机只在<strong style="color:#c9d1d9">这一种造型</strong>内部浮动；选"随机"则在同风格的所有子族之间随机。切换风格/子族会自动清空去重历史，方便你从头刷。</div>
+</div>
+
+<div class="card">
+  <h2>④ BPM 与匀速参数</h2>
+  <div class="row">
+    <label id="wrapMainBpm">BPM <input type="number" id="bpm" value="100" min="1" step="any"></label>
+    <label id="wrapSpeedMode">匀速模式
+      <select id="speedMode">
+        <option value="Bpm">BPM 模式</option>
+        <option value="Multiplier">倍频器（Multiplier）</option>
+      </select>
+    </label>
+    <button id="applyBpm">应用速度（不重画雪花）</button>
+    <label id="wrapCircleRadio0"><input type="radio" name="circle" value="0" checked> 内圈</label>
+    <label id="wrapCircleRadio1"><input type="radio" name="circle" value="1"> 外圈</label>
+  </div>
+</div>
+
+<div class="card" id="mainCard">
+  <h2>⑤ 生成与导出</h2>
+  <div class="row">
+    <button class="primary" id="genBtn">随机生成</button>
+    <button id="exportBtn" disabled>导出 .adofai</button>
+    <button id="copyAngles" disabled>复制角度</button>
+    <button id="copyEvents" disabled>复制事件</button>
+  </div>
+  <div class="row">
+    <button class="insert" id="insertBtn" disabled>插入雪花到导入谱面（草稿）</button>
+    <button class="gold" id="exportToImport" disabled>导出到已导入谱面</button>
+  </div>
+  <div class="preview" id="mpWrap" style="margin-top:10px"><canvas id="mpCanvas"></canvas></div>
+  <div class="row" style="margin-top:8px">
+    <button id="mpZoomIn">放大 +</button>
+    <button id="mpZoomOut">缩小 −</button>
+    <button id="mpZoomReset">重置视图</button>
+    <span class="hint">滚轮缩放 / 拖动平移 / 双指缩放 / 双击重置</span>
+  </div>
+  <div class="stat" id="statBox">尚未生成</div>
+  <div class="result" id="resultBox"></div>
+</div>
+
+<details class="card">
+  <summary>使用说明</summary>
+  <div>
+    <p><b>自定义手绘模式（选项卡 D）</b>：在左侧轮盘上点击你想走的角度，默认只显示基础角度，勾选“显示 Shift 扩展角度”即可调出所有 30° 倍数的按键。默认状态下，你画的是什么形状，生成的就是什么形状；勾选<b>自动镜像</b>后只需画一半（比如右半边）：工具<b>左右对折</b>补出另一半（关于过本瓣终点的竖直线对称），<b>补出来的格数一并计入完整一瓣</b>——半瓣 8 格 → 完整一瓣 16 格 → 总轨道数 = 瓣数 × 16，整朵循环里镜像那半边算数。不勾镜像时，你画多少格就是完整一瓣多少格，雪花不会左右对称。状态栏会把「半瓣几轨 → 整瓣几轨 → 总轨道」以及一瓣净转角一并打出来。发卡弯会高亮成纯白色。</p>
+    <p><b>记忆模式</b>：手绘生成或导出后，会自动保存到面板底部。数量无上限，可随时点击之前的雪花瞬间恢复；每张卡片上的绿色「＋ 加入随机生成器」可以把这朵手绘雪花送进 A / B / C 的随机池（详见下方 v4.0.0 与 <b>v4.1.0</b> 说明：v4.1.0 起 B 面板会按这朵的源瓣数与源格数自动分配总物量）。</p>
+    <p><b>高精度匀速</b>：支持带小数的 BPM，内部计算最高保留 6 位小数。已修复倍频器BPM漂移问题。</p>
+    <p><b>极简事件</b>：只在轨道拐弯突变的地方生成 SetSpeed，直行不浪费事件。</p>
+    <p><b>倍频器兼容</b>：完美支持累乘计算，不出现误差。发卡弯倍率按前置角度精确反算（直线段→干净2，其它角度→精确值）。</p>
+    <p><b>全局旋转</b>：建议保持默认 90°，这样生成的 6/8 瓣等雪花尖端会竖直朝上，符合大多数人的审美。</p>
+    <p><b>本次更新（v4.1.0）· B 面板「手绘保真分配」：填一个总轨道数，自动按手绘源分瓣数与每瓣格数</b><br>
+<b>解决的是什么</b>：你在 D 里画的那朵物量比较大（比如 8 瓣 × 每瓣 40 格，整朵 320 轨），切到 B 只填总轨道数时经常「对不上」。<b>真因是顺序反了</b>：旧实现先拆总数、后挑模板——拆分时拿的是<b>池子平均值</b>当偏好（几朵混在一起求均值），凑出「8瓣×12格」这种组合，生成时却抽到「8瓣×40格」那一朵，于是每瓣被硬压到 12 格，轮廓整片塌掉。<b>v4.1.0 改成先定模板、再拆物量</b>：先在池子里挑出「源整朵物量最接近你填的总数」的那朵，再拿<b>它自己的</b>源瓣数与源格数去分配。<br>
+<b>分配规则（三层，优先级从高到低）</b>：<b>① 锁瓣数</b>——每瓣格数优先，因为瓣数变了只是「同一朵花瓣少复制/多复制几份」，而每瓣格数不够会直接抹平轮廓（实测换瓣数单瓣偏离 0.00%，降采样偏离见下表），所以先把瓣数定成手绘源的瓣数；<b>② 吸附源格数</b>——在总轨道数 ±12% 的容差带内挑还原度最高的每瓣格数，优先取 <b>F = 源格数</b>（与 D 面板<b>逐格全等</b>）或 <b>F = 源格数的整数倍</b>（形状<b>严格复现</b>），其次才是普通上采样（只加密度、不丢细节）；<b>③ 源瓣数装不下才换瓣数</b>——当源瓣数下每瓣只剩 ≤3 格（连一片花瓣都画不出来），宁可减少复制份数换更大的每瓣格数：例如源 8瓣×40格 而总数只填 20，会给 <b>2 瓣 × 10 格</b>（2×10=20 严格等于输入），状态栏会写明「装不下源瓣数，已改用 X 瓣；一瓣形状原样不动，只变复制份数」。<br>
+<b>新增开关</b>：选项卡 B 顶部「<b>🎨 手绘保真分配</b>」复选框，<b>默认勾选</b>。勾上＝按上面三层分配（总轨道数最多微调 12%，换取贴原形）；取消＝沿用通用智能拆分（严格守住你输入的总数，但瓣数与格数都可能不像那一朵，状态栏会提示）。填数<b>之前</b>，B 面板下方会实时显示「池内 N 朵 ｜ 最贴 300 轨的源：8 瓣 × 40 格（整朵 320 轨）｜ 将给出 8 瓣 × 40 轨 = 320（最多微调 ±36 轨）— 每瓣 40 格 = 手绘源格数 → 与 D 面板逐格全等」，改总数或改开关都会立即更新；池子为空时直接提示先去 D 画一朵并点绿色勾选。<br>
+<b>实测（桩 DOM 跑真实 generate()，端到端 27 项 + 算法单测 220 项全绿）</b>：池内两朵 = 源 A「8瓣×40格（320 轨）」、源 B「6瓣×10格（60 轨）」。<br>
+<b>输入总轨道数 → 本版结果</b>：<b>320 → 8瓣×40=320</b>（逐格全等，与 D 面板最大角差 0）；<b>300 → 8瓣×40=320</b>（吸附 +20 换逐格全等，同输入关掉开关给的是 8瓣×38=304，每瓣被降采样）；<b>60 → 6瓣×10=60</b>（自动改挑源 B，逐格全等）；<b>190 → 6瓣×30=180</b>（源 B 格数的 3 倍上采样，形状严格复现）；<b>20 → 2瓣×10=20</b>（源瓣数装不下，减份数保每瓣 10 格）；<b>4096 → 瓣数/格数均在 2–64 / 1–256 与总轨 ≤4096 约束内合法返回</b>。<br>
+<b>B 面板分配后的形状偏离</b>（整朵按各自最大外径归一化后的逐弧长最大偏离，单位 %；F 为分配到的每瓣格数、n 为源格数）：<br>
+· 花瓣形 8瓣×40：F=n(40) <b>0.00</b> ｜ 2n(80) <b>0.00</b> ｜ 0.75n(30) 0.26 ｜ 0.5n(20) 0.47 ｜ 0.35n(14) 0.87<br>
+· 锯齿波 8瓣×16：F=n(16) <b>0.00</b> ｜ 2n(32) <b>0.00</b> ｜ 0.75n(12) 2.78 ｜ 0.5n(8) 2.19 ｜ 0.35n(6) 3.74（锯齿的格数与锯齿周期不同相位时偏离最大，故锯齿类源建议每瓣格数取源格数的整数倍）<br>
+· 花瓣 6瓣×24：0.00 / 0.00 / 0.75 / 1.45 / 2.50 ｜ 波纹 12瓣×32：0.00 / 0.00 / 0.15 / 0.17 / 0.42 ｜ 含中轴自旋的发卡弯 8瓣×48：0.00 / 0.00 / 0.10 / 0.13 / 0.31<br>
+<b>一句话结论</b>：只要每瓣拿到源格数或它的整数倍，形状就是原样；这也正是本版分配器优先做的事。<br>
+<b>顺带修掉</b>：<b>a)</b> <code>hdPick</code> 原先声明在 isB 块内，生成循环里取不到（直接 ReferenceError，端到端测试当场抓到）——已提到函数作用域；<b>b)</b> <code>hdSplitPref()</code> 新增可选的总轨道数参数，非手绘风格仍返回 null、不传总数时行为与旧版一致，所以 A / 普通风格的拆分结果<b>逐字未变</b>（<code>splitTotal</code> 本体一字未改，全域 6–4096 对照通过）；<b>c)</b> C 批量面板同样改为「逐张先定模板再拆物量」，卡片说明会追加「源 8瓣×40格，逐格全等 / 物量不足已改瓣数」。<br>
+<b>上手</b>：D 画一朵（大物量更好看）→ 生成 → 点绿色「＋ 加入随机生成器」→ 选项卡 B 选 <b>🎨 手绘模板</b>，看下方提示里的「源 X瓣×Y格（整朵 Z 轨）」→ <b>总轨道数直接填 Z 就逐格照抄</b>；填别的数则由分配器就近吸附，想要最贴近就填 Z 的整数倍（如 Z=320 时填 640 → 8瓣×80，形状严格复现、密度翻倍）。<br>
+<b>已知边界</b>：<b>a)</b> 保真分配最多把总轨道数微调 ±12%（要严格控制总数请取消勾选）；<b>b)</b> 池里有多朵时，「最贴总数」优先——若两朵差距在同一档仍会随机换，刷新能看到不同模板；<b>c)</b> 每格长度恒为 1 单位，每瓣格数越多整朵越大，这与全工具其它风格口径一致。</p>
+    <p><b>上一版更新（v4.0.0）· 手绘模板正式版：出来的就是你画的那朵</b><br>
+<b>本版性质</b>：上一版（v3.9.3 草稿）的修复经实测确认彻底解决了「手绘风格货不对版」与「镜像方向跑偏」两个问题，按你的要求直接升为 v4.0.0 正式版；生成链路（编号自适应、匀速化、插入定位、摇杆、记忆模式）与上一版逐字一致，功能无增减。<br>
+<b>① D 面板镜像恢复「画右半 → 补左半」（本版重点）</b>：v3.9.2 把镜像公式改成「关于本瓣角平分线反射（θ → 2λ − θ）」，副作用是对称轴会随花瓣张开方向一起斜过去——你画右半边，补出来的半边跑到上方/斜侧。本版恢复<b>左右对折</b>（逆序 + 取负：θ → −θ）：镜像段严格关于「过本瓣终点的竖直线」对称。<b>实测</b>：200 组随机半瓣模板的左右对称误差最大 7.1e-15（即数值零），同一用例下 v3.9.2 公式的误差中位 5.31、最大 19.17 —— 你看到的「镜像到上边」就是这个数。<b>「镜像补出的那一半计入完整一瓣与整朵循环」保留</b>：半瓣 8 格 → 整瓣 16 格 → 总轨道 = 瓣数 × 16。<br>
+<b>② 删掉「角向闭合校正」——这才是货不对版的真凶</b>：上一轮为了凑「一瓣净转角 = 360°/瓣数」，重采样后把这一瓣沿圆周硬摊开（8 瓣就是张开 45°）。但左右对称的一瓣<b>净转角本来就接近 0°，这是对的</b>：整朵能否闭合只取决于「P 份旋转复制的位移矢量和 = 0」，跟单瓣转了多少度无关。硬摊等于把花瓣整体拧了一遍，所以物量怎么调都不可能像。<b>本版把这道校正彻底删除</b>，重采样只做「改密度、不改形状」。实测整朵旋转复制后的末点闭合误差 2.3e-15 ~ 1.0e-14（花瓣形 / 发卡弯 / 尖锐菱角 / 螺旋 / 首方向非 0° / 含自旋 六类模板全为数值零）。<br>
+<b>③ 换瓣数不再拧形（本版新增实测）</b>：保持每格轨道数不变，把瓣数从 8 改成 3 / 4 / 6 / 12 / 16，<b>单瓣形状偏离中位数与 95 分位均为 0.00%</b>（校正存在时此项必然非零）。瓣数现在只决定「同一朵花瓣复制几份」，不再改变花瓣本身。<br>
+<b>④ 反向填充不再翻面</b>：dir（正向/反向）只作用于瓣间步进 rot = dir·360/瓣数，不再额外镜像一瓣，与 D 面板 generateCustom 完全同一语义。<br>
+<b>⑤ 勾选时一律从完整角度串反推第一瓣</b>：不盲信记录里的 firstPetal（早期版本存的可能是一半、也可能带旧公式的弓形），先按整朵反推「每瓣几格」再切第一瓣，与预览逐格同源。<br>
+<b>⑥ 状态栏与提示语同步纠错</b>：撤掉「已自动张开到 XX° 扇区」「此记录存于旧版镜像公式请重画」「瓣接不回起点」这类基于错误假设的警告，改为如实报告「你画的 N 轨是半瓣 → 完整一瓣 2N 轨 → 总轨道 = 瓣数 × 2N」，并说明净转角接近 0° 属正常现象。<br>
+<b>形状还原度实测</b>（300 组随机手绘模板 × 8 瓣，按各自最大外径归一化后的逐弧长最大偏离）：<b>每格数 ×2</b> 中位 0.00%、95 分位 0.00%（上采样完全保真）；<b>×1（= 手绘格数）</b> 中位 0.00%、95 分位 0.00%，且与 D 面板<b>逐格全等（最大角差 0.000000000°）</b>；<b>×0.75</b> 中位 1.36%、95 分位 6.81%；<b>×0.5</b> 中位 2.11%、95 分位 11.24%；<b>×0.35</b> 中位 3.26%、95 分位 15.63%。物量越足越准，降采样只按信息量平滑，不再有恒定错位。<br>
+<b>上手（三步）</b>：① D 里画一半 → 勾「开启自动镜像」→ 点生成，状态栏出现「镜像已按左右对称补全：半瓣 N 轨 → 完整一瓣 2N 轨」；② 记忆模式点该卡片的绿色「＋ 加入随机生成器」；③ 回 A 选 <b>手绘模板</b>，<b>瓣数填 D 里的瓣数、每格轨道数填「完整一瓣」的格数（= 你画的格数 × 2）</b>，出来的应与 D 面板预览完全一致；此后只调每格数就只变疏密、形状不动。<b>v3.9.2 里生成入库过的那批镜像雪花建议在 D 里重新点一次「生成」再勾选</b>（旧记录被拧开过，重画最干净）。<br>
+<b>已知边界</b>：<b>a)</b> 每格是一条单位直线，每瓣格数低于轮廓起伏处数 2 倍时细节必然被抹平（信息量上限，非算法问题）；<b>b)</b> 每格长度恒为 1 单位，物量越多整朵越大——这是全工具统一口径，所有风格一致；<b>c)</b> 一瓣内部的中轴自旋（999）在重采样时展开为「沿用上一方向」，该自旋不再单独占一格，含自旋模板与 D 面板渲染会有可见差异，状态栏会提示自旋格数。</p>
+    <p><b>上一版更新（v3.9.2）· 镜像曾改为角平分线对称（本版已回滚）</b><br>
+<b>⚠️ 勘误（见上方 v4.0.0）</b：本段两条结论都不成立——镜像原本就是<b>左右对称</b>的正确写法，「净转角必须等于 360°/瓣数」也是误解（整朵闭合只要求各瓣位移矢量和为 0）。按本节改的两处已被 v4.0.0 回滚/删除，保留原文只为交代脉络。<br>
+<b>根因一（已推翻）：镜像公式错了</b>。D 面板存的是「每格的绝对前进方向」，旧公式却是把方向序列逆序取负（θ → −θ）。在绝对方向语义下这不是镜像，而是把已画路径往另一侧拖一段：补出来的半朵不关于瓣中线对称，更致命的是<b>一瓣净转角被拉回 0°</b>——而旋转复制每隔 360°/瓣数才放一瓣，于是各瓣全部平行错开、挤在一起，生成出来自然「根本不是我画的那朵」。<b>v3.9.2 改为关于本瓣角平分线反射（θ → 2λ − θ，λ = 首方向 + 180°/瓣数）</b>：补齐后的完整一瓣 ① 关于自己的中线左右对称；② 末方向 = 首方向 + 360°/瓣数，与步进角严格相等，瓣与瓣之间不再有突变折角；③ 镜像补出的那一半<b>计入完整一瓣与整朵循环</b>（半瓣 8 格 → 整瓣 16 格 × 8 瓣 = 128 轨道）。<br>
+<b>根因二：改物量后瓣的张开角会被重采样削掉</b>。每格是一条单位直线，格数一少，折线就迫近不到原曲线的末端切线：实测 8 格模板改成 4 格时张开角从 45° 跌到 15°，瓣间直接错位 30°，改得越狠错得越离谱——这就是「不管怎么输入物量都不对」。<b>v3.9.2 在重采样后做角向闭合校正</b>：把「目标张开角 360°/瓣数 − 实际张开角」的缺口沿格序线性摊回每一格（只叠一个线性斜坡，轮廓起伏原样保留）。实测 7 类模板（花瓣形 / 发卡弯 / 锯齿波 / 螺旋 / 含中轴自旋 / 直线 / 首方向非 0°）在 1×、2×、0.5× 物量与换 6/12 瓣、反向填充共 63 组下<b>净转角全部等于步进角、瓣间跳角 0.00°</b>；同瓣数同物量时仍与 D 面板<b>逐格全等（偏差 0.000°）</b>。<br>
+<b>根因三：勾选时沿用了错误的旧数据</b>。以前只要记录里有 firstPetal 就直接用，而那些正是旧镜像公式存下的弧形。现在勾选时<b>一律从完整 angleData 反推第一瓣</b>（总轨道数扣掉首尾直线后按瓣数平分），与预览逐格同源；旧记录照旧能用，但状态栏会告诉你「此条存于旧版镜像公式，已自动张开到 XX° 扇区」。点击记忆缩略图现在也会一并恢复镜像勾选与一瓣数据。<br>
+<b>其他</b>：选了 🎨 手绘模板时<b>自动取消</b>「自定义第一瓣角度」勾选（不再只提示，避免静默覆盖）；切换填充方向（反向）时手绘模板整体镜像，瓣间同样无跳角；D 面板状态栏新增半瓣/整瓣格数与净转角校验行；注册了 applyMirror / hdNetSpan 两个函数，其余生成链路一字未动。<br>
+<b>上手建议</b>：旧记录建议在 D 面板重新点一次「生成」入库（走新镜像公式）；想 100% 照抄就把瓣数填成手绘时的瓣数、每格数填成手绘格数；只想改疏密就只改每格数（形状不变，整朵会随格数等比例变大/变小，这是 ADOFAI 每格等长的口径，所有风格一致）。</p>
+    <p><b>上一版更新（v3.9.1）· 🎨 手绘模板：把 D 面板画的好雪花喂给 A / B / C，并支持任意物量还原</b><br>
+    <b>怎么用（三步）</b>：① 在<b>选项卡 D</b> 画好一朵、点生成或导出，它会自动进「📁 记忆模式」；② 在该卡片上点亮绿色的<b>「＋ 加入随机生成器」</b>（变成「✓ 已加入随机」、卡片描绿边，只勾最好看的几朵即可，再点一次退出随机池但记忆仍在）；③ 回到上方「<b>风格</b>」下拉选 <b>🎨 手绘模板</b>，A / B / C 三个选项卡刷新出的就是这些手绘雪花。记忆区顶部会显示「已启用 X / N 朵参与随机」。选中手绘模板时「造型子族」自动置灰（形状已定，没有子族可裂变）。<br>
+    <b>换物量为什么形状不变</b>：模板存的不是「几格」，而是<b>一瓣的方向场</b>。生成时把这条连续轮廓按<b>等弧长</b>重采样成你要的每瓣格数——每格覆盖的旧弧长区间取<b>加权向量平均</b>（不是角度数值平均，所以 180° 附近不会算错），再照旧旋转复制成整朵。<br>
+    <b>本次修掉的问题</b>：<b>(1)</b> 首版重采样用的是「格中心取样」，会把整瓣<b>错位半格</b>并把发卡弯、尖角<b>抹平</b>，实测即使每瓣格数填得和手绘一样，形状仍有 6%~34% 偏离，看着就像「没生效」；改为区间加权后，<b>每瓣格数 = 手绘格数时输出逐格完全一致（偏离 0.000%）</b>，格数给得更足（上采样）也能原样保持硬折与尖角，实测偏离 0.000%，仅降采样时按信息量平滑。<b>(2)</b> 老版本（v3.8.x 及更早）存的记忆记录里没有「完整一瓣」字段，取到的是没镜像的半瓣甚至取不到，勾选后照样没反应；现在会<b>自动从完整角度串反推一瓣</b>（含首尾直线的前后 3 格剥离），<b>升级前画的那些雪花也能直接用</b>，实在取不到时会在勾选当下明确报错说明原因。<b>(3)</b>「自定义第一瓣角度」开关会盖掉风格选择，之前选手绘模板没反应多半是这个，现在状态栏会直接提示。<b>(4)</b> 选中手绘模板时<b>自动关闭智能防重复</b>——手绘是确定造型、指纹恒定，不去重放行会被判撞脸空转重抽。<b>(5)</b> <b>B 选项卡与 C 批量</b>拆分总物量时改为<b>按手绘源比例</b>分配瓣数与每瓣格数（并放宽上下限），填总轨道数也能落到接近原形的组合；C 批量里每张卡片独立从已勾选的池子中抽一朵。<b>(6)</b> 生成后状态栏新增<b>还原度报告</b>：源 8瓣×16格 → 现 6瓣×11格、还原度评级、轮廓起伏处数与当前物量装得下的处数，并提示把每格加到多少才能全保留。<br>
+    <b>两个要知道的边界</b>：<b>① 换瓣数会沿圆周拉伸</b>——每瓣净转角必须等于 360°/瓣数，所以 8 瓣改成 6 瓣时花瓣会被角向撑开/压缩（状态栏会注明），想要一模一样请把瓣数填成手绘时的瓣数、只改每瓣格数。<b>② 物量给太少必然失真</b>——每瓣格数低于轮廓起伏处数的两倍时细节会被抹平，这是信息量上限，不是算法问题。</p>
+    <p><b>上一版更新（v3.8.4）· 轨道编号字号自适应 + 重叠自动抽稀</b>：预览图上的轨道编号（以及雪花轨号标签）字号不再固定死，改成跟「每一格在屏幕上的实际宽度」绑定——<b>放大时编号一起变大</b>（上限 30px，避免怼到糊屏），<b>缩小时相应变小</b>（下限 8px），不再出现「越放大字越显得小」的违和感。同时加了<b>自动抽稀</b>：按当前缩放算出一枚编号需要的安全间距，把显示步长取到整齐的格数（1 / 2 / 5 / 10 / 20 / 50 / 100 …），所以看全景几千格时是 0、50、100、150 这种<b>整齐跳号</b>，绝不会叠成一团糊字；一旦放大到编号之间不挨着，就自动恢复每格都标。圆形、盘绕这类「两圈贴在一起」的路径还会逐个做距离兜底，间距不够的那一格自动省略。另外编号现在挂在<b>真实轨道节点</b>上（此前取的是带中轴自旋细分点的路径下标，midspin 段的编号会往后偏），现在与游戏编辑器里 Ctrl+F 显示的格数一一对应。<br>近几版：<b>v3.8.3</b> 预览图新增「显示轨道编号」开关（0 起始，同编辑器 Ctrl+F）；<b>v3.8.2</b> 四个选项卡插入/保存雪花后主预览图自动定位到那朵雪花。<br><br></p>
+    <p><b>上一版更新（v3.8.1）· 悬浮摇杆跟随鼠标/触摸自动显隐（手机接键鼠＝电脑）</b>：上一版按「设备类型」判断是否电脑，导致手机浏览器（即使插了键鼠）被误判成触屏、摇杆一直常显、鼠标进画布也不隐藏。本版<b>不再判设备，改看「你最近一次用的是什么」</b>：<b>只要鼠标一动（收到 mousemove），就按鼠标操作处理</b>——鼠标进入/停在预览图内，左下角悬浮摇杆与右下角「放置 / 撤销」<b>自动隐藏</b>，把鼠标移出画布即自动回归，此时用「长按右键选角度、单击左键放置」操作、视线也不被挡；<b>手指一碰预览图（收到触摸）就立刻切回触屏模式</b>，摇杆马上出现并常驻，左手拨方向、右手点放置/撤销照常。两种输入随时互相切换、互不打架。<br>用法：① 电脑或<b>手机接键鼠</b>——开启摇杆模式后，鼠标移入画布长按右键画角度、左键放置，移出画布悬浮摇杆回归；② 手机触屏——手指点一下预览图即唤出摇杆并常显。A / B / C 选项卡、按键轮盘、镜像、全局旋转、自定义角度输入框等功能均不变。</p>
+  </div>
+</details>
+
+<div class="card" id="downloadPathCard" style="display:none;">
+  <h2>⑥ 导出路径（手机端）</h2>
+  <div class="row" style="gap:8px;flex-wrap:nowrap;">
+    <input readonly id="downloadPathInput" placeholder="导出后此处显示完整保存路径" style="flex:1;min-width:0;font-family:Consolas,monospace;font-size:12px;">
+    <button id="copyPathBtn" class="primary" style="white-space:nowrap;">复制保存路径</button>
+  </div>
+  <div class="hint">提示：请先点击导出下载，再点「复制保存路径」。</div>
+</div>
+
+<script>
+'use strict';
+
+const BASE_LEVEL = {
+  angleData:[0],
+  settings:{version:19,artist:"",specialArtistType:"None",artistPermission:"",song:"",author:"",separateCountdownTime:true,
+    previewImage:"",previewIcon:"",previewIconColor:"003f52",previewSongStart:0,previewSongDuration:10,seizureWarning:false,
+    levelDesc:"",levelTags:"",artistLinks:"",speedTrialAim:0,difficulty:1,requiredMods:[],songFilename:"",bpm:100,volume:100,
+    offset:0,pitch:100,hitsound:"Kick",hitsoundVolume:100,countdownTicks:4,tileShape:"Long",trackColorType:"Single",
+    trackColor:"debb7b",secondaryTrackColor:"ffffff",trackColorAnimDuration:2,trackColorPulse:"None",trackPulseLength:10,
+    trackStyle:"Standard",trackTexture:"",trackTextureScale:1,trackGlowIntensity:100,trackAnimation:"None",beatsAhead:3,
+    trackDisappearAnimation:"None",beatsBehind:4,backgroundColor:"000000",showDefaultBGIfNoImage:true,showDefaultBGTile:true,
+    defaultBGTileColor:"101121",defaultBGShapeType:"Default",defaultBGShapeColor:"ffffff",bgImage:"",bgImageColor:"ffffff",
+    parallax:[100,100],bgDisplayMode:"FitToScreen",imageSmoothing:true,lockRot:false,loopBG:false,scalingRatio:100,
+    relativeTo:"Player",position:[0,0],rotation:0,zoom:100,pulseOnFloor:true,startCamLowVFX:false,bgVideo:"",loopVideo:false,
+    vidOffset:0,floorIconOutlines:false,stickToFloors:true,planetEase:"Linear",planetEaseParts:1,planetEasePartBehavior:"Mirror",
+    customClass:"",defaultTextColor:"ffffff",defaultTextShadowColor:"00000050",congratsText:"",perfectText:"",
+    legacyFlash:false,legacyCamRelativeTo:false,legacySpriteTiles:false,legacyTween:false,disableV15Features:false},
+  actions:[],decorations:[]
+};
+
+const ANDROID_DOWNLOAD_ROOT = '/storage/emulated/0/Download/';
+
+const $ = id => document.getElementById(id);
+const norm360 = x => ((x % 360) + 360) % 360;
+function formatAngle(a){ const r = Math.round(a * 1e10) / 1e10;
+  return Math.abs(r - Math.round(r)) < 1e-10 ? String(Math.round(r)) : String(r).replace(/\.?0+$/, ''); }
+function safeBpm(x){ const r = Math.round(x * 1e6) / 1e6; return r > 0 ? r : 0.01; }
+function hashSeed(s){ let h = 1779033703 ^ s.length;
+  for (let i = 0; i < s.length; i++){ h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); } return h >>> 0; }
+function mulberry32(a){ return function(){ a = (a + 0x6D2B79F5) | 0;
+  let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function newRandomSeed(){ const C = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = [];
+  try { const u = new Uint8Array(16); crypto.getRandomValues(u); for (let i = 0; i < 16; i++) b[i] = u[i]; }
+  catch(e){ for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256); }
+  let t = (Date.now() ^ (performance.now ? performance.now() * 1000 : 0)) >>> 0, s = '';
+  for (let i = 0; i < 16; i++){ b[i] = (b[i] ^ (t & 255)) & 255; t = ((t >>> 8) ^ ((t & 255) * 31 + i * 7)) >>> 0; s += C[b[i] % C.length]; }
+  return s; }
+function parseCustomAngles(text, expected){ const p = String(text).split(/[,，;；、\s]+/).filter(x => x);
+  if (!p.length) throw new Error('自定义角度不能为空');
+  const v = [];
+  for (let i = 0; i < p.length; i++){ const n = parseFloat(p[i]); if (isNaN(n)) throw new Error('第 ' + (i + 1) + ' 个角度无效'); v.push(norm360(n)); }
+  if (v.length !== expected) throw new Error('需要 ' + expected + ' 个角度，当前 ' + v.length + ' 个'); return v; }
+function deepClone(o){ return JSON.parse(JSON.stringify(o)); }
+
+function convertAnglesLogic(a){ const w = a.length, t = a.slice(); let u = 0;
+  for (let z = 0; z < w; z++){ const v = a[z];
+    if (t[z] === u) t[z] = 180;
+    else if (t[z] > u){ if (u === 0) t[z] = t[z] < 180 ? 180 - t[z] : 360 - (t[z] - 180);
+      else if (u === 180) t[z] = 360 - t[z];
+      else if (u < 180) t[z] = (t[z] - 180) >= u ? u + 180 + (360 - t[z]) : (360 - t[z]) - (180 - u);
+      else t[z] = 360 - t[z] + (u - 180); }
+    else { if (u === 180) t[z] = 180 + (180 - t[z]);
+      else if (u < 180) t[z] = 180 + (u - t[z]);
+      else t[z] = (u - 180) > t[z] ? u - 180 - t[z] : 360 - t[z] + (u - 180); }
+    u = v; } return t; }
+
+function computeRawPath(angles){
+  const positions = [[0, 0]];
+  const midspins = [];
+  let lastA = 0, x = 0, y = 0;
+  for (let i = 0; i < angles.length; i++){
+    let a = angles[i];
+    if (a === 999){ a = lastA; midspins.push(i); }
+    else lastA = a;
+    const r = a * Math.PI / 180;
+    x += Math.cos(r); y -= Math.sin(r);
+    positions.push([x, y]);
+  }
+  return { positions, midspins };
+}
+
+function catmullRomSpline(pts, subdivisions){
+  if (!pts || pts.length < 2) return pts ? pts.slice() : [];
+  if (pts.length === 2){
+    const out = [];
+    for (let k = 0; k <= subdivisions; k++){
+      const t = k / subdivisions;
+      out.push([pts[0][0] + (pts[1][0] - pts[0][0]) * t, pts[0][1] + (pts[1][1] - pts[0][1]) * t]);
+    }
+    return out;
+  }
+  const P = [pts[0]].concat(pts, [pts[pts.length - 1]]);
+  const out = [];
+  for (let i = 0; i < P.length - 3; i++){
+    const a = P[i], b = P[i+1], c = P[i+2], d = P[i+3];
+    for (let j = 0; j < subdivisions; j++){
+      const t = j / subdivisions, t2 = t * t, t3 = t2 * t;
+      out.push([
+        0.5 * ((2 * b[0]) + (-a[0] + c[0]) * t + (2 * a[0] - 5 * b[0] + 4 * c[0] - d[0]) * t2 + (-a[0] + 3 * b[0] - 3 * c[0] + d[0]) * t3),
+        0.5 * ((2 * b[1]) + (-a[1] + c[1]) * t + (2 * a[1] - 5 * b[1] + 4 * c[1] - d[1]) * t2 + (-a[1] + 3 * b[1] - 3 * c[1] + d[1]) * t3)
+      ]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+function findMidspinSegments(numTiles, midspins){
+  if (numTiles === 0 || midspins.length === 0) return [];
+  const isMid = new Array(numTiles).fill(false);
+  for (const idx of midspins){
+    if (idx >= 0 && idx < numTiles) isMid[idx] = true;
+    if (idx - 1 >= 0) isMid[idx - 1] = true;
+    if (idx + 1 < numTiles) isMid[idx + 1] = true;
+  }
+  const segs = [];
+  let cs = -1;
+  for (let i = 0; i < numTiles; i++){
+    if (isMid[i]){ if (cs === -1) cs = i; }
+    else { if (cs !== -1){ segs.push([cs, i - 1]); cs = -1; } }
+  }
+  if (cs !== -1) segs.push([cs, numTiles - 1]);
+  return segs;
+}
+
+function buildRenderPath(rawPositions, numTiles, midspins){
+  if (midspins.length === 0) return rawPositions;
+  const segs = findMidspinSegments(numTiles, midspins);
+  if (segs.length === 0) return rawPositions;
+  const SUBDIV = 12;
+  const finalPath = [];
+  let tileIdx = 0;
+  for (const seg of segs){
+    const segStart = seg[0], segEnd = seg[1];
+    while (tileIdx < segStart){ finalPath.push(rawPositions[tileIdx]); tileIdx++; }
+    const segPts = rawPositions.slice(segStart, segEnd + 2);
+    const smooth = catmullRomSpline(segPts, SUBDIV);
+    for (let k = 0; k < smooth.length - 1; k++) finalPath.push(smooth[k]);
+    tileIdx = segEnd + 1;
+  }
+  while (tileIdx < rawPositions.length){ finalPath.push(rawPositions[tileIdx]); tileIdx++; }
+  return finalPath;
+}
+
+function catmullRom(ts, vs, t){ const n = ts.length - 1;
+  if (t <= ts[0]) return vs[0]; if (t >= ts[n]) return vs[n];
+  let i = 0; while (i < n - 1 && ts[i + 1] < t) i++;
+  const u = (t - ts[i]) / (ts[i + 1] - ts[i]);
+  const p0 = vs[Math.max(0, i - 1)], p1 = vs[i], p2 = vs[i + 1], p3 = vs[Math.min(n, i + 2)];
+  const u2 = u * u, u3 = u2 * u;
+  return 0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u2 + (-p0 + 3 * p1 - 3 * p2 + p3) * u3); }
+function assignEase(s, rnd){ const e1 = (rnd() * 2 - 1) * 0.17;
+  let bud = 0.85 / Math.PI - Math.abs(e1); if (bud < 0) bud = 0;
+  const e2max = Math.min(0.07, bud / 2); s.e1 = e1; s.e2 = (rnd() * 2 - 1) * e2max; }
+function phiEase(s, t){ if (!s || typeof s.e1 !== 'number') return t;
+  return t + s.e1 * Math.sin(Math.PI * t) + s.e2 * Math.sin(2 * Math.PI * t); }
+
+function samplePetalCurve(fn, F){
+  const D = Math.min(60000, Math.max(800, F * 160));
+  const px = [], py = [], cum = [0];
+  const p0 = fn(0); px[0] = p0[0]; py[0] = p0[1];
+  for (let i = 1; i <= D; i++){ const p = fn(i / D); px[i] = p[0]; py[i] = p[1];
+    cum[i] = cum[i - 1] + Math.hypot(px[i] - px[i - 1], py[i] - py[i - 1]); }
+  const tot = cum[D]; if (!(tot > 1e-9)) throw new Error('曲线采样失败');
+  const ang = []; let lo = 0;
+  function pt(s){ if (s <= 0) return [px[0], py[0]]; if (s >= tot) return [px[D], py[D]];
+    let l = lo, r = D; while (l < r){ const m = (l + r) >> 1; if (cum[m] < s) l = m + 1; else r = m; }
+    lo = Math.max(0, l - 1); const i1 = l, i0 = l - 1, sl = cum[i1] - cum[i0];
+    const tt = sl > 1e-12 ? (s - cum[i0]) / sl : 0;
+    return [px[i0] + (px[i1] - px[i0]) * tt, py[i0] + (py[i1] - py[i0]) * tt]; }
+  for (let k = 0; k < F; k++){ const q0 = pt(tot * k / F), q1 = pt(tot * (k + 1) / F);
+    ang.push(Math.atan2(q1[1] - q0[1], q1[0] - q0[0]) * 180 / Math.PI); }
+  return ang; }
+
+function polylineAngles(wp, F, dir){
+  const cum = [0]; for (let i = 1; i < wp.length; i++)
+    cum.push(cum[i - 1] + Math.hypot(wp[i][0] - wp[i - 1][0], wp[i][1] - wp[i - 1][1]));
+  const tot = cum[cum.length - 1], legs = wp.length - 1;
+  if (tot > 1e-9 && F >= legs){
+    const cnt = []; let fs = 0; const rem = [];
+    for (let l = 0; l < legs; l++){ const len = cum[l + 1] - cum[l], c = len / tot * F, fl = Math.floor(c);
+      cnt.push(fl); fs += fl; rem.push({ i: l, r: c - fl }); }
+    rem.sort((a, b) => b.r - a.r);
+    let left = F - fs, ri = 0; while (left > 0){ cnt[rem[ri % legs].i]++; left--; ri++; }
+    for (let l = 0; l < legs; l++) if (cnt[l] === 0){ let mx = 0;
+      for (let m = 1; m < legs; m++) if (cnt[m] > cnt[mx]) mx = m;
+      if (cnt[mx] > 1){ cnt[mx]--; cnt[l] = 1; } }
+    const ang = [];
+    for (let l = 0; l < legs; l++){ if (cnt[l] <= 0) continue;
+      if (cum[l + 1] - cum[l] < 1e-12) continue;
+      let a = Math.atan2(wp[l + 1][1] - wp[l][1], wp[l + 1][0] - wp[l][0]) * 180 / Math.PI; a = dir * a;
+      for (let t = 0; t < cnt[l]; t++) ang.push(a); }
+    while (ang.length < F) ang.push(ang.length ? ang[ang.length - 1] : 0);
+    return ang; }
+  let ci = 0;
+  const fn = t => { const s = t * tot;
+    if (s <= 0) return [wp[0][0], dir * wp[0][1]];
+    if (s >= tot) return [wp[wp.length - 1][0], dir * wp[wp.length - 1][1]];
+    let l = ci, r = wp.length - 1; while (l < r){ const m = (l + r) >> 1; if (cum[m] < s) l = m + 1; else r = m; }
+    ci = Math.max(0, l - 1); const sl = cum[l] - cum[l - 1], tt = sl > 1e-12 ? (s - cum[l - 1]) / sl : 0;
+    return [wp[l - 1][0] + (wp[l][0] - wp[l - 1][0]) * tt, dir * (wp[l - 1][1] + (wp[l][1] - wp[l - 1][1]) * tt)]; };
+  return samplePetalCurve(fn, F); }
+
+const STYLE_NAMES = {
+  crystal:'冰晶折角', petal:'圆润花瓣', spike:'尖锐菱角', wavy:'波浪花瓣', spiro:'螺旋星轮',
+  irregular:'不规则雪花', magic:'魔法阵', harmony:'谐波花瓣', burst:'放射星芒', lace:'多层蕾丝',
+  peaks:'群峰花瓣', zag:'折线雷纹', pleat:'百褶风琴',
+  sawtooth:'锯齿闪电', tire:'轮胎轮缘', frost:'小雾亮雪花',
+  fern:'羽状蕨叶', web:'蛛网涟漪', bead:'珠链雪晶', quatrefoil:'四叶纹章',
+  shell:'扇贝涟漪', dendrite:'树枝结晶', ripple:'多重涟漪', hook:'弯钩雪刺', star:'放射星芒针', crown:'王冠齿瓣', tulip:'郁金香杯瓣', gear:'齿轮棱瓣',
+  droplet:'水滴串珠', featherfin:'羽鳍密齿', lotus:'莲花尖瓣', lozenge:'菱格星瓣', bubble:'气泡簇瓣',
+  antler:'鹿角对称叉', spiralarm:'涡卷旋臂', twinwave:'双层浪瓣'
+};
+const STYLE_LIST = Object.keys(STYLE_NAMES);
+
+// ===== 造型子族（v3.7.2）=====
+// 不新增风格名，只在【已有风格内部】裂变出更多明显不同的图案。
+// 指定了子族 = 锁定：随机只在该子族的参数区间内浮动；选"随机" = 在所有子族之间随机。
+const SUBFAMS = {
+  crystal:[['rand','随机（全部子族）'],['prism','六棱柱·平头宽枝'],['dendritic','枝晶分叉'],['needle','细密针簇'],
+    ['dense','密刺层'],['sparse','疏刺大枝'],['layered','层叠簇'],['lattice','空心内筋'],
+    ['tipstar','星芒端头'],['tipround','圆钝端头']],
+  petal:[['rand','随机（全部）'],['classic','经典椭圆'],['heart','心形缺口'],['teardrop','水滴'],
+    ['notch','凹口'],['fan','扇形'],['blade','刀刃'],['cloud','云絮'],['ripple','带波纹'],['plain','素面无纹']]
+};
+// 其余风格统一提供 8 个"造型档"：锁定后从随机流的固定片段取参数，
+// 同一（种子+子族）永远得到同一类长相，不同子族之间长相明显不同。
+const GENERIC_SUBS = (function(){ const a=[['rand','随机（默认）']];
+  const nm=['Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ'];
+  for (let i=1;i<=8;i++) a.push(['v'+i,'造型 '+nm[i-1]]);
+  return a; })();
+function subFamOptions(fam){ return SUBFAMS[fam] ? SUBFAMS[fam] : GENERIC_SUBS; }
+function getSubFam(){
+  const fam = $('style').value;
+  if (fam === 'auto' || fam === 'handdrawn') return 'rand';   // 随机/手绘模板时，子族不参与
+  const el = $('subFam'); if (!el) return 'rand';
+  return el.value || 'rand';
+}
+function rebuildSubFam(){
+  const fam = $('style').value, sel = $('subFam'); if (!sel) return;
+  const wrap = $('wrapSubFam');
+  if (fam === 'handdrawn'){
+    const cnt = getHanddrawnPool().length;
+    sel.innerHTML = '<option value="rand">形状已锁定（池内 ' + cnt + ' 朵）</option>';
+    sel.disabled = true; if (wrap) wrap.style.opacity = .45; updateBHint(); return;
+  }
+  if (fam === 'auto'){
+    sel.innerHTML = '<option value="rand">随机（风格随机时忽略）</option>';
+    sel.disabled = true; if (wrap) wrap.style.opacity = .45; return;
+  }
+  sel.disabled = false; if (wrap) wrap.style.opacity = 1;
+  const list = subFamOptions(fam);
+  sel.innerHTML = list.map(o => '<option value="'+o[0]+'">'+o[1]+'</option>').join('');
+  updateBHint();   // v4.1.0：B 面板的手绘源提示随风格/池子变化实时刷新
+}
+// 锁定 generic 子族时，把 curl（弯曲方向）固定，让同风格下不同子族一眼可辨
+function __lockCurlSign(s, sign){
+  const setC = o => { if (o && typeof o.curl === 'number') o.curl = sign * Math.abs(o.curl);
+    if (o && typeof o.drift === 'number') o.drift = sign * Math.abs(o.drift); };
+  setC(s);
+  for (const k in s){ const v = s[k]; if (v && typeof v === 'object') setC(v); }
+}
+
+
+
+function baseHub(P, rnd){
+  const rawMin = 0.11 - P * 0.0020;
+  const rawMax = 0.18 - P * 0.0020;
+  const minH = Math.max(0.020, rawMin);
+  const maxH = Math.max(0.045, Math.min(0.12, rawMax));
+  return minH + rnd() * Math.max(0.01, maxH - minH);
+}
+
+function pickStyle(rnd, forced, P, F, sub){
+  if (forced === 'handdrawn'){
+    const pool = getHanddrawnPool();
+    if (!pool.length) throw new Error('没有已勾选「加入随机」的手绘模板，请先在记忆模式里点绿色勾选');
+    const pick = pool[Math.floor(rnd() * pool.length)];
+    return hdStyleFromPick(pick);   // v4.1.0：与 B / C 的保真分配共用同一个构造器
+  }
+  let fam = forced && forced !== 'auto' ? forced : null;
+  if (!fam || !STYLE_NAMES[fam]) fam = STYLE_LIST[Math.floor(rnd() * STYLE_LIST.length)];
+  const baseRot = 0; 
+  const s = { family: fam, baseRot };
+  // 造型子族：锁定后从随机流的固定片段取参数（同种子可复现），并固定弯曲方向
+  let SF = (sub && sub !== 'rand') ? sub : null;
+  if (SF && !((SUBFAMS[fam] && SUBFAMS[fam].some(o => o[0] === SF)) || /^v\d+$/.test(SF))) SF = null;
+  s.sub = SF;
+  if (SF && /^v\d+$/.test(SF)){ const off = parseInt(SF.slice(1), 10);
+    for (let i = 0; i < off * 3; i++) rnd();
+    s._curlSign = (off % 2 === 0) ? 1 : -1; }
+
+  if (fam === 'spiro'){
+    s.k = 0.45 + rnd() * 1.05;
+    s.rot = 0; 
+  }
+  else if (fam === 'spike'){
+    s.p = 0.20 + rnd() * 0.55; s.hub = baseHub(P, rnd);
+    s.curl = (rnd() * 2 - 1) * 0.35; s.rippleA = 0; s.rippleW = 1;
+  }
+  else if (fam === 'wavy'){
+    s.p = 0.45 + rnd() * 1.30; s.hub = baseHub(P, rnd);
+    s.curl = (rnd() * 2 - 1) * 0.30;
+    s.rippleA = 0.05 + rnd() * 0.22; s.rippleW = 2 + Math.floor(rnd() * 7);
+    s.ripplePh = rnd() * Math.PI * 2;
+  }
+  else if (fam === 'crystal'){
+    const hub = baseHub(P, rnd) * 0.85;
+    const th = 0.012 + rnd() * 0.040;
+    const SFS = ['prism','dendritic','needle','dense','sparse','layered','lattice','tipstar','tipround'];
+    const sf = (SF && SFS.indexOf(SF) >= 0) ? SF : SFS[Math.floor(rnd() * SFS.length)];
+    s.sub = sf;
+    const taper = 0.55 + rnd() * 0.70;
+    let nBarb, prof, tipSet;
+    if (sf === 'prism'){        nBarb = 2 + Math.floor(rnd() * 3); prof = { w: 0.030, h: 0.42, shape: 'flat' };   tipSet = [0, 3]; }
+    else if (sf === 'dendritic'){ nBarb = 2 + Math.floor(rnd() * 3); prof = { w: 0.016, h: 0.32, shape: 'fork' };   tipSet = [1, 2, 4]; }
+    else if (sf === 'needle'){   nBarb = 5 + Math.floor(rnd() * 6); prof = { w: 0.008, h: 0.26, shape: 'thin' };   tipSet = [0, 4]; }
+    else if (sf === 'dense'){    nBarb = 6 + Math.floor(rnd() * 6); prof = { w: 0.012, h: 0.19, shape: 'thin' };   tipSet = [0, 1]; }
+    else if (sf === 'sparse'){   nBarb = 1 + Math.floor(rnd() * 3); prof = { w: 0.034, h: 0.48, shape: 'wide' };   tipSet = [2, 3]; }
+    else if (sf === 'layered'){  nBarb = 4 + Math.floor(rnd() * 5); prof = { w: 0.014, h: 0.25, shape: 'stack' };  tipSet = [0, 4]; }
+    else if (sf === 'lattice'){  nBarb = 3 + Math.floor(rnd() * 4); prof = { w: 0.020, h: 0.31, shape: 'hollow' }; tipSet = [1, 2]; }
+    else if (sf === 'tipstar'){  nBarb = 3 + Math.floor(rnd() * 5); prof = { w: 0.012, h: 0.22, shape: 'thin' };   tipSet = [3]; }
+    else {                       nBarb = 2 + Math.floor(rnd() * 3); prof = { w: 0.026, h: 0.36, shape: 'round' };  tipSet = [2, 4]; }
+
+    const barbStart = hub + 0.10 + (1 - hub) * 0.10;
+    const barbEnd = 0.88;
+    const barbBase = [];
+    const nCluster = Math.ceil(nBarb / 2);
+    for (let i = 0; i < nBarb; i++){
+      let x;
+      if (sf === 'layered'){ const cl = Math.floor(i / 2), inC = i % 2;
+        x = barbStart + (barbEnd - barbStart) * ((cl + 0.5) / nCluster) + inC * 0.028; }
+      else x = barbStart + (barbEnd - barbStart) * ((i + 1) / (nBarb + 1));
+      x += (rnd() - 0.5) * 0.03;
+      barbBase.push(x);
+    }
+    barbBase.sort((a, b) => a - b);
+    const minGap = prof.shape === 'thin' ? 0.052 : 0.086;
+    for (let i = 1; i < barbBase.length; i++) barbBase[i] = Math.max(barbBase[i], barbBase[i - 1] + minGap);
+    while (barbBase.length && barbBase[barbBase.length - 1] > 0.90) barbBase.pop();
+
+    const wp = [[0, 0], [hub, th]];
+    let prevX = hub;
+    for (let j = 0; j < barbBase.length; j++){
+      const xj = Math.max(barbBase[j], prevX + 0.034);
+      if (xj > 0.90) break;
+      const tPos = (j + 0.5) / barbBase.length;
+      const bell = Math.sin(Math.PI * tPos);
+      const rx = (xj - hub) / Math.max(0.001, 1 - hub);
+      const wB = prof.w * (0.62 + rnd() * 0.85);
+      const midY = th * (1 - (1 - taper) * rx);
+      const hB = Math.min(0.48, prof.h * (0.5 + 0.5 * bell) * (0.78 + rnd() * 0.45));
+      const xm = Math.min(xj + wB * 1.7, 0.985);
+      if (prof.shape === 'flat'){
+        wp.push([xj - wB, midY], [xj - wB * 0.55, midY + hB], [xj + wB * 0.55, midY + hB],
+                [xj + wB, midY], [xm, midY]);
+      } else if (prof.shape === 'fork'){
+        const fh = hB * 0.5;
+        wp.push([xj - wB, midY], [xj, midY + hB * 0.6]);
+        wp.push([xj + wB * 1.3, midY + hB], [xj + wB * 0.55, midY + hB * 0.5]);
+        wp.push([xj + wB * 1.7, midY + fh], [xj + wB * 0.9, midY + fh * 0.25], [xm, midY]);
+      } else if (prof.shape === 'thin'){
+        wp.push([xj - wB, midY], [xj + wB * 0.2, midY + hB], [xj + wB, midY + hB * 0.32], [xm, midY]);
+      } else if (prof.shape === 'stack'){
+        const sh2 = hB * 0.44;
+        wp.push([xj - wB, midY], [xj - wB * 0.15, midY + sh2], [xj + wB * 0.25, midY + hB],
+                [xj + wB * 0.8, midY + sh2 * 0.75], [xm, midY]);
+      } else if (prof.shape === 'hollow'){
+        wp.push([xj - wB, midY], [xj - wB * 0.35, midY + hB * 0.34], [xj, midY + hB],
+                [xj + wB * 0.45, midY + hB * 0.32], [xj + wB * 0.22, midY + hB * 0.1],
+                [xj + wB * 0.95, midY + hB * 0.26], [xm, midY]);
+      } else {
+        wp.push([xj - wB * 1.3, midY], [xj - wB * 0.45, midY + hB * 0.7], [xj, midY + hB],
+                [xj + wB * 0.85, midY + hB * 0.48], [xj + wB * 1.15, midY + hB * 0.15], [xm, midY]);
+      }
+      prevX = xm + 0.012;
+    }
+
+    const tipShape = tipSet[Math.floor(rnd() * tipSet.length)];
+    if (tipShape === 0){
+      wp.push([1, 0]);
+    } else if (tipShape === 1){
+      wp.push([0.965, th * 0.7], [1, 0], [0.965, -th * 0.7]);
+    } else if (tipShape === 2){
+      wp.push([0.93, th * 0.55], [0.985, th * 0.22], [1, 0], [0.985, -th * 0.22], [0.93, -th * 0.55]);
+    } else if (tipShape === 3){
+      wp.push([0.955, th * 1.15], [0.99, th * 0.35], [1, 0], [0.99, -th * 0.35], [0.955, -th * 1.15]);
+    } else {
+      wp.push([0.975, th * 0.42], [1, 0], [0.975, -th * 0.42]);
+    }
+
+    const ul = wp.length;
+    for (let u = ul - 2; u >= 1; u--) wp.push([wp[u][0], -wp[u][1]]);
+    wp.push([0, 0]);
+    s.hub = hub; s.th = th; s.nBarb = barbBase.length; s.wp = wp;
+  }
+  else if (fam === 'irregular'){
+    const nK = 3 + Math.floor(rnd() * 7);
+    const ts = [], vs = [];
+    const peakIdx = Math.floor(rnd() * nK);
+    for (let k = 0; k < nK; k++){
+      ts.push((k + 0.5) / nK + (rnd() - 0.5) * 0.08);
+      vs.push(k === peakIdx ? (0.85 + rnd() * 0.25) : (0.28 + rnd() * 0.50));
+    }
+    s.irr = { hub: baseHub(P, rnd), t: [0].concat(ts).concat([1]), v: [0].concat(vs).concat([0]),
+      curl: (rnd() * 2 - 1) * 0.35, wobA: 0.04 + rnd() * 0.18,
+      wobW: 2 + Math.floor(rnd() * 4), wobPh: rnd() * Math.PI * 2 };
+  }
+  else if (fam === 'magic'){
+    const hub = baseHub(P, rnd);
+    const rOut = 0.90 + rnd() * 0.06;
+    const maxLay = 3;
+    const nLay = 2 + Math.floor(rnd() * (maxLay - 1));
+    const radii = [], types = [];
+    for (let l = 0; l < nLay; l++){
+      const t = (l + 1) / (nLay + 1);
+      let R = hub + (rOut - hub) * t;
+      R = Math.max(R, hub + 0.06 + l * 0.06);
+      R = Math.min(R, rOut - 0.015);
+      let ty;
+      if (l === nLay - 1) ty = 'star';
+      else if (l === 0) ty = 'poly';
+      else ty = rnd() < 0.55 ? 'poly' : 'scallop';
+      radii.push(R); types.push(ty);
+    }
+    s.magic = { hub, radii, types, concave: 0.50 + rnd() * 0.28, scallopA: 0.10 + rnd() * 0.25 };
+  }
+  else if (fam === 'harmony'){
+    const nH = 2 + Math.floor(rnd() * 5);
+    const harms = [];
+    for (let h = 0; h < nH; h++) harms.push({
+      f: 2 + Math.floor(rnd() * 9),
+      a: (0.04 + rnd() * 0.32) * (rnd() < 0.5 ? -1 : 1),
+      ph: rnd() * Math.PI * 2
+    });
+    let sumA = 0; for (const h of harms) sumA += Math.abs(h.a);
+    if (sumA > 0.65) for (const h of harms) h.a *= 0.65 / sumA;
+    s.harm = { hub: baseHub(P, rnd), p: 0.60 + rnd() * 1.20, harms, curl: (rnd() * 2 - 1) * 0.32 };
+  }
+  else if (fam === 'burst'){
+    const bw = 0.05 + rnd() * 0.14;
+    const blo = bw + 0.08, bhi = 0.42;
+    s.burst = { hub: baseHub(P, rnd), p: 0.40 + rnd() * 0.70,
+      alt: 0.30 + rnd() * 0.45, pos: blo + rnd() * Math.max(0.06, bhi - blo),
+      w: bw, curl: (rnd() * 2 - 1) * 0.25 };
+  }
+  else if (fam === 'lace'){
+    s.lace = { hub: baseHub(P, rnd), pOut: 0.65 + rnd() * 0.95, pIn: 0.75 + rnd() * 1.05,
+      inner: 0.30 + rnd() * 0.40, shift: (rnd() * 2 - 1) * 0.28, curl: (rnd() * 2 - 1) * 0.28 };
+  }
+  else if (fam === 'peaks'){
+    const maxPk = F >= 20 ? 4 : (F >= 12 ? 3 : 2);
+    const nPk = 2 + Math.floor(rnd() * Math.max(1, maxPk - 1));
+    const pkC = [];
+    for (let p = 0; p < nPk; p++) pkC.push((p + 0.5) / nPk + (rnd() - 0.5) * 0.06);
+    pkC.sort((a, b) => a - b);
+    for (let p = 1; p < nPk; p++) if (pkC[p] - pkC[p - 1] < 0.20) pkC[p] = Math.min(0.92, pkC[p - 1] + 0.20 + rnd() * 0.05);
+    const pkArr = [];
+    for (let p = 0; p < nPk; p++){
+      const cK = pkC[p];
+      const wMax = Math.max(0.10, Math.min(0.28, cK - 0.05, 0.95 - cK));
+      pkArr.push({ c: cK, w: 0.07 + rnd() * Math.max(0.02, wMax - 0.07),
+        h: 0.50 + rnd() * 0.50, e: 0.7 + rnd() * 1.5, sk: (rnd() * 2 - 1) * 0.40 });
+    }
+    s.pk = { hub: baseHub(P, rnd), floor: rnd() * 0.10, peaks: pkArr, curl: (rnd() * 2 - 1) * 0.25 };
+  }
+  else if (fam === 'zag'){
+    const hubZ = baseHub(P, rnd) * 0.9;
+    const rTip = 0.80 + rnd() * 0.16;
+    const nW = 2 + Math.floor(rnd() * Math.max(1, Math.min(5, Math.floor(F / 7))));
+    const zw = [];
+    for (let z = 0; z < nW; z++){
+      const rrZ = hubZ + (rTip - hubZ - 0.05) * ((z + 0.7) / (nW + 0.4));
+      const side = ((z % 2 === 0) ? 1 : -1);
+      zw.push({ r: Math.min(rrZ, rTip - 0.04), a: side * (0.30 + rnd() * 0.40), spike: rnd() < 0.25 });
+    }
+    s.zag = { hub: hubZ, rTip, wpts: zw, tipSpike: rnd() < 0.6 ? (0.03 + rnd() * 0.09) : 0 };
+  }
+  else if (fam === 'pleat'){
+    const maxN = Math.max(2, Math.min(8, Math.floor(F / 3)));
+    const nPleat = 2 + Math.floor(rnd() * (maxN - 1));
+    const hiBase = 0.70 + rnd() * 0.30;
+    const loRatio = 0.50 + rnd() * 0.30;
+    const plArr = [];
+    for (let p = 0; p < nPleat; p++){
+      const hP = (p % 2 === 0) ? hiBase * (0.9 + rnd() * 0.15) : hiBase * loRatio * (0.9 + rnd() * 0.15);
+      plArr.push({ h: Math.min(1.00, Math.max(0.40, hP)), e: 0.7 + rnd() * 1.7 });
+    }
+    s.pleat = { n: nPleat, pleats: plArr, hub: baseHub(P, rnd), floor: rnd() * 0.07, curl: (rnd() * 2 - 1) * 0.20 };
+  }
+  else if (fam === 'sawtooth'){
+    const hub = baseHub(P, rnd);
+    const halfA = Math.PI / P;
+    const nZ = 2 + Math.floor(rnd() * 6);
+    const rTip = 0.88 + rnd() * 0.10;
+    const depth = 0.40 + rnd() * 0.55;
+    const sub = Math.floor(rnd() * 3);
+    const wp = [[0, 0]];
+    for (let i = 0; i < nZ; i++){
+      const t = (i + 1) / (nZ + 1);
+      const r = hub + (rTip - hub) * t;
+      let side;
+      if (sub === 0) side = (i % 2 === 0) ? -1 : 1;
+      else if (sub === 1) side = -1;
+      else side = 1;
+      const th = side * halfA * depth * (0.7 + rnd() * 0.3);
+      wp.push([r * Math.cos(th), r * Math.sin(th)]);
+    }
+    wp.push([rTip, 0]);
+    const ul = wp.length;
+    for (let u = ul - 2; u >= 1; u--) wp.push([wp[u][0], -wp[u][1]]);
+    wp.push([0, 0]);
+    s.saw = { hub, wp };
+  }
+  else if (fam === 'tire'){
+    const rOut = 0.78 + rnd() * 0.14;
+    const rHub = Math.max(0.06, Math.min(0.14, baseHub(P, rnd) * 0.75));
+    const nTread = 1 + Math.floor(rnd() * 4);
+    const treadAmp = 0.030 + rnd() * 0.055;
+    s.tire = { rOut, rHub, nTread, treadAmp };
+  }
+  else if (fam === 'frost'){
+    s.frost = {
+      hub: 0.035 + rnd() * 0.075,
+      p: 1.10 + rnd() * 1.20,
+      needles: 3 + Math.floor(rnd() * 7),
+      needleA: 0.05 + rnd() * 0.16,
+      drift: (rnd() * 2 - 1) * 0.18,
+      ph: rnd() * Math.PI * 2
+    };
+  }
+  else if (fam === 'fern'){
+    s.fern = {
+      hub: baseHub(P, rnd),
+      p: 0.65 + rnd() * 1.05,
+      leafN: 3 + Math.floor(rnd() * 7),
+      leafA: 0.07 + rnd() * 0.22,
+      leafSkew: (rnd() * 2 - 1) * 0.25,
+      curl: (rnd() * 2 - 1) * 0.30
+    };
+  }
+  else if (fam === 'web'){
+    s.web = {
+      hub: 0.07 + rnd() * 0.11,
+      p: 0.55 + rnd() * 1.00,
+      ringN: 2 + Math.floor(rnd() * 5),
+      ringA: 0.05 + rnd() * 0.16,
+      ringPh: rnd() * Math.PI * 2,
+      curl: (rnd() * 2 - 1) * 0.22
+    };
+  }
+  else if (fam === 'bead'){
+    s.bead = {
+      hub: baseHub(P, rnd),
+      p: 0.65 + rnd() * 1.10,
+      beadN: 2 + Math.floor(rnd() * 6),
+      beadA: 0.07 + rnd() * 0.20,
+      beadW: 0.08 + rnd() * 0.14,
+      curl: (rnd() * 2 - 1) * 0.30
+    };
+  }
+  else if (fam === 'quatrefoil'){
+    s.qtf = {
+      hub: 0.05 + rnd() * 0.11,
+      k: 1.2 + rnd() * 2.8,
+      p: 0.45 + rnd() * 1.00,
+      curl: (rnd() * 2 - 1) * 0.24
+    };
+  }
+  else if (fam === 'shell'){
+    s.shell = {
+      hub: baseHub(P, rnd),
+      p: 0.65 + rnd() * 1.05,
+      scallopN: 3 + Math.floor(rnd() * 7),
+      scallopA: 0.04 + rnd() * 0.16,
+      scallopPh: rnd() * Math.PI * 2,
+      curl: (rnd() * 2 - 1) * 0.26
+    };
+  }
+  else if (fam === 'dendrite'){
+    const hub = 0.055 + rnd() * 0.085;
+    const rTip = 0.86 + rnd() * 0.10;
+    const nBr = 2 + Math.floor(rnd() * 4);
+    const brA = 0.45 + rnd() * 0.40;
+    const wp = [[0, 0]];
+    for (let b = 0; b < nBr; b++){
+      const tB = (b + 0.7) / (nBr + 0.4);
+      const rNext = hub + (rTip - hub) * Math.min(tB, 0.95);
+      const angB = brA * (0.35 + rnd() * 0.30);
+      const rBranch = rNext + (rTip - rNext) * (0.25 + rnd() * 0.40);
+      wp.push([rBranch * Math.cos(angB), rBranch * Math.sin(angB)]);
+      wp.push([rNext, 0]);
+    }
+    wp.push([rTip, 0]);
+    const ul = wp.length;
+    for (let u = ul - 2; u >= 0; u--) wp.push([wp[u][0], -wp[u][1]]);
+    s.dend = { hub, rTip, wp };
+  }
+  else if (fam === 'ripple'){
+    s.rip = {
+      hub: baseHub(P, rnd),
+      p: 0.60 + rnd() * 1.00,
+      waveN: 3 + Math.floor(rnd() * 8),
+      waveA: 0.08 + rnd() * 0.24,
+      wave2N: 2 + Math.floor(rnd() * 6),
+      wave2A: 0.04 + rnd() * 0.14,
+      ph: rnd() * Math.PI * 2,
+      curl: (rnd() * 2 - 1) * 0.28
+    };
+  }
+  else if (fam === 'hook'){
+    s.hook = {
+      hub: baseHub(P, rnd),
+      p: 0.60 + rnd() * 1.10,
+      hookA: 0.45 + rnd() * 0.65,
+      hookT: 0.50 + rnd() * 0.35,
+      tipSpike: 0.02 + rnd() * 0.07,
+      curl: (rnd() * 2 - 1) * 0.28
+    };
+  }
+  else if (fam === 'star'){
+    const ns = 3 + Math.floor(rnd() * 5);
+    const cs = []; for (let i = 0; i < ns; i++) cs.push((i + 1) / (ns + 1) + (rnd() - 0.5) * 0.05);
+    s.star = { hub: baseHub(P, rnd), p: 0.28 + rnd() * 0.60, cs, sa: 0.06 + rnd() * 0.16,
+      sw: 0.06 + rnd() * 0.10, curl: (rnd() * 2 - 1) * 0.22 };
+  }
+  else if (fam === 'crown'){
+    const nt = 3 + Math.floor(rnd() * 5);
+    const ct = []; for (let i = 0; i < nt; i++) ct.push((i + 0.5) / nt + (rnd() - 0.5) * 0.04);
+    s.crown = { hub: baseHub(P, rnd), p: 0.35 + rnd() * 0.55, ct, ta: 0.10 + rnd() * 0.20,
+      tw: 0.05 + rnd() * 0.08, notch: 0.05 + rnd() * 0.14, curl: (rnd() * 2 - 1) * 0.18 };
+  }
+  else if (fam === 'tulip'){
+    s.tulip = { hub: baseHub(P, rnd), p: 0.30 + rnd() * 0.55, cup: 0.14 + rnd() * 0.26,
+      notch: 0.10 + rnd() * 0.22, curl: (rnd() * 2 - 1) * 0.14 };
+  }
+  else if (fam === 'gear'){
+    const ng = 2 + Math.floor(rnd() * 4);
+    const gt = []; for (let i = 0; i < ng; i++) gt.push((i + 0.5) / ng);
+    s.gear = { hub: baseHub(P, rnd), steep: 3 + rnd() * 7, gt, ga: 0.06 + rnd() * 0.14,
+      gw: 0.05 + rnd() * 0.07, curl: (rnd() * 2 - 1) * 0.16 };
+  }
+  else if (fam === 'droplet'){
+    const nd = 3 + Math.floor(rnd() * 4);
+    const cd = []; for (let i = 0; i < nd; i++) cd.push((i + 1) / (nd + 1) + (rnd() - 0.5) * 0.04);
+    s.drop = { hub: baseHub(P, rnd), p: 0.40 + rnd() * 0.55, cd, da: 0.07 + rnd() * 0.15,
+      dw: 0.07 + rnd() * 0.08, curl: (rnd() * 2 - 1) * 0.18 };
+  }
+  else if (fam === 'featherfin'){
+    s.fin = { hub: baseHub(P, rnd), p: 0.30 + rnd() * 0.55, nb: 6 + Math.floor(rnd() * 12),
+      fa: 0.03 + rnd() * 0.09, curl: (rnd() * 2 - 1) * 0.16 };
+  }
+  else if (fam === 'lotus'){
+    s.lotus = { hub: baseHub(P, rnd), p: 0.55 + rnd() * 0.70, sh: 0.06 + rnd() * 0.14,
+      crease: 0.10 + rnd() * 0.26, curl: (rnd() * 2 - 1) * 0.16 };
+  }
+  else if (fam === 'lozenge'){
+    const nl = 2 + Math.floor(rnd() * 4);
+    s.luz = { hub: baseHub(P, rnd), p: 0.45 + rnd() * 0.55, nl, la: 0.12 + rnd() * 0.22,
+      round: 0.6 + rnd() * 1.2, curl: (rnd() * 2 - 1) * 0.14 };
+  }
+  else if (fam === 'bubble'){
+    const nb = 3 + Math.floor(rnd() * 4);
+    const cb = [], wb = [];
+    for (let i = 0; i < nb; i++){ cb.push((i + 1) / (nb + 1) + (rnd() - 0.5) * 0.05); wb.push(0.07 + rnd() * 0.12); }
+    s.bub = { hub: baseHub(P, rnd), p: 0.45 + rnd() * 0.55, cb, wb, ba: 0.08 + rnd() * 0.16,
+      curl: (rnd() * 2 - 1) * 0.16 };
+  }
+  else if (fam === 'antler'){
+    s.ant = { hub: baseHub(P, rnd), p: 0.40 + rnd() * 0.50, fa: 0.14 + rnd() * 0.24,
+      fp: 0.50 + rnd() * 0.30, fw: 0.07 + rnd() * 0.08, curl: (rnd() * 2 - 1) * 0.20 };
+  }
+  else if (fam === 'spiralarm'){
+    s.spir = { hub: baseHub(P, rnd), p: 0.30 + rnd() * 0.50, curl: (0.55 + rnd() * 0.75) * (rnd() < 0.5 ? -1 : 1),
+      tip: 0.05 + rnd() * 0.16, drift: (rnd() * 2 - 1) * 0.12 };
+  }
+  else if (fam === 'twinwave'){
+    s.twv = { hub: baseHub(P, rnd), p: 0.45 + rnd() * 0.60, k1: 2 + Math.floor(rnd() * 4),
+      a1: 0.10 + rnd() * 0.22, k2: 3 + Math.floor(rnd() * 5), a2: 0.05 + rnd() * 0.16,
+      ph: rnd() * Math.PI * 2, curl: (rnd() * 2 - 1) * 0.20 };
+  }
+  else {
+    if (SF && SF !== 'ripple' && SF !== 'plain'){
+      s.petalType = ['classic','heart','teardrop','notch','fan','blade','cloud'].indexOf(SF) >= 0 ? SF : 'classic';
+    } else {
+      s.petalType = ['classic','classic','heart','teardrop','notch','fan','blade','cloud'][Math.floor(rnd() * 8)];
+    }
+    s.p = 0.55 + rnd() * 1.40;
+    s.hub = baseHub(P, rnd);
+    s.curl = (rnd() * 2 - 1) * 0.32;
+    s.skew = (rnd() * 2 - 1) * 0.25;
+    const wantRip = (SF === 'ripple') ? true : (SF === 'plain' ? false : rnd() < 0.6);
+    if (wantRip){ s.rippleA = 0.03 + rnd() * 0.20; s.rippleW = 2 + Math.floor(rnd() * 7); s.ripplePh = rnd() * Math.PI * 2; }
+    else { s.rippleA = 0; s.rippleW = 1; s.ripplePh = 0; }
+    if (SF === 'plain' && s.deco) delete s.deco;
+  }
+
+  const NO_DECO = ['crystal','sawtooth','dendrite','tire','irregular','magic','spiro','zag'];
+  if (NO_DECO.indexOf(fam) < 0 && rnd() < 0.93){
+    s.deco = {
+      spark: rnd() < 0.72 ? (rnd() * 2 - 1) * (0.04 + rnd() * 0.22) : 0,
+      sparkN: 2 + Math.floor(rnd() * 16), sparkPh: rnd() * Math.PI * 2,
+      edge: rnd() < 0.52 ? (0.02 + rnd() * 0.14) : 0,
+      edgePow: 1 + Math.floor(rnd() * 4),
+      tip: rnd() < 0.55 ? (rnd() * 2 - 1) * (0.06 + rnd() * 0.22) : 0,
+      wig: rnd() < 0.60 ? (rnd() * 2 - 1) * (0.05 + rnd() * 0.22) : 0,
+      wigN: 1 + Math.floor(rnd() * 6)
+    };
+  }
+  if (fam !== 'crystal' && fam !== 'spiro' && fam !== 'magic' && fam !== 'zag'
+      && fam !== 'sawtooth' && fam !== 'tire' && fam !== 'dendrite') assignEase(s, rnd);
+  if (s._curlSign) __lockCurlSign(s, s._curlSign);
+  return s;
+}
+
+function subName(fam, sub){ if (!sub) return ''; const l = subFamOptions(fam);
+  for (const o of l) if (o[0] === sub) return o[1]; return sub; }
+function styleDesc(s){ if (!s) return '自定义'; const nm = STYLE_NAMES[s.family] || (s.hdName || s.family);
+  if (s.sub && s.sub !== 'rand') return nm + '·' + subName(s.family, s.sub); return nm; }
+
+
+function applyDeco(fn, s, half, dir, P){
+  const d = s && s.deco; if (!d) return fn;
+  return function(t){
+    const win = Math.sin(Math.PI * t);
+    const xy = fn(t); let x = xy[0], y = xy[1];
+    let r = Math.hypot(x, y), th = Math.atan2(y, x);
+    if (d.spark) r *= 1 + d.spark * Math.sin(2 * Math.PI * d.sparkN * t + d.sparkPh) * win;
+    if (d.edge)  r *= 1 + d.edge * Math.pow(Math.abs(Math.cos(Math.PI * t)), d.edgePow);
+    if (d.tip)   r += d.tip * Math.pow(win, 3) * 0.6;
+    if (d.wig)   th += d.wig * Math.sin(2 * Math.PI * d.wigN * t) * win;
+    if (r < 0.02) r = 0.02;
+    return [r * Math.cos(th), r * Math.sin(th)];
+  };
+}
+
+// ===== v4.0.0：手绘镜像补全（选项卡 D 的「自动镜像」）——恢复「画右半→补左半」 =====
+// 选项卡 D 每格存的是「绝对前进方向」（0°=正右，逆时针为正，y 轴向上）。
+// 镜像 = 把已画的方向序列逆序后整体取负（θ → −θ）再接在后面。几何上这段补出的
+// 轨迹满足 Q(n+k) = (2·x_n − x_(n−k), y_(n−k))，即关于「过本瓣终点的竖直线」反射：
+// 你画右半边，它照原样左右对折补出左半边 —— 这就是大家熟悉、也是视觉上正确的镜像。
+// （v3.9.2 曾改成关于角平分线 θ → 2λ−θ 反射，对称轴会随瓣的张开方向一起斜过去，
+//  补出的半边跑到上方/斜侧，不再是左右对称。本版按你的要求回滚。）
+// 另外：整朵能否闭合与「一瓣净转角」无关。P 份旋转复制后各瓣位移向量均匀分布、
+// 矢量和恒为 0，所以左右对称的一瓣净转角接近 0° 是正常且正确的，不需要凑 360°/瓣数。
+function applyMirror(half, P){
+  const n = half ? half.length : 0;
+  if (!n) return half ? half.slice() : [];
+  const rev = new Array(n);
+  for (let i = 0; i < n; i++){
+    const v = parseFloat(half[n - 1 - i]);
+    rev[i] = (isFinite(v) && Math.round(v) !== 999) ? norm360(-v) : 999;
+  }
+  return half.slice().concat(rev);   // 半瓣 + 左右对称的另一半，合计完整一瓣
+}
+// 一瓣的净转角（解缠绕后末方向 - 首方向），用于校验镜像/瓣数是否自洽
+function hdNetSpan(seq){
+  if (!seq || seq.length < 2) return 0;
+  let last = NaN, sum = 0;
+  for (let i = 0; i < seq.length; i++){
+    let v = parseFloat(seq[i]);
+    if (!isFinite(v) || Math.round(v) === 999) { if (!isFinite(last)) continue; v = last; }
+    if (isFinite(last)){ let d = v - last; while (d > 180) d -= 360; while (d < -180) d += 360; sum += d; }
+    last = v;
+  }
+  return sum;
+}
+
+// ===== 手绘模板：任意物量等弧长重采样（v3.9 新增）=====
+// src 为 D 面板手绘的一瓣绝对切线角序列（度，可能含 999 自旋标记）。
+// 999 视为"沿用上一真实方向"；整段按"每格等步长"做弧长参数化，
+// 在 [0,n) 上取 F 个等距采样点，相邻真实格角度解缠绕后线性插值，
+// 输出与 sampleStyleSector 同约定的绝对切线角序列，无缝复用 genAllAngles。
+function handdrawnSector(src, F, Ptgt, Psrc, dir){
+  const n0 = src ? src.length : 0;
+  if (F <= 0 || n0 === 0) return [];
+  // v4.0.0：dir（正向/反向填充）只体现在瓣间步进 rot = dir·360/P 上，
+  // 不再镜像源瓣本身 —— 与 D 面板 generateCustom 完全同一语义，
+  // 保证「A/B/C 里的手绘模板」出的就是你 D 里画的那朵。
+  const source = src;
+  const n = source.length;
+  // 999（中轴自旋）在模板内部展开为“沿用上一真实方向”，主链路会对角度做 norm360 量化，
+  // 直接把 999 塞进去会变成 279 造成脏数据。
+  const a = new Array(n); let last = 0;
+  for (let i = 0; i < n; i++){
+    let v = parseFloat(source[i]);
+    if (!isFinite(v) || Math.round(v) === 999) v = last; else last = v;
+    a[i] = v;
+  }
+  const Puse = (Ptgt >= 2 ? Ptgt : (Psrc >= 2 ? Psrc : 0));
+  if (n === 1) return new Array(F).fill(norm360(a[0]));
+  // 解缠绕 → 连续方向函数 u(i)，避免 350 -> 10 这类跨 360° 的跳变被当成 -340°
+  const u = new Array(n); u[0] = a[0];
+  for (let i = 1; i < n; i++){ let d = a[i] - a[i-1]; while (d > 180) d -= 360; while (d < -180) d += 360; u[i] = u[i-1] + d; }
+  // 每格长度恒为 1，所以「格序号」就是弧长。第 k 格覆盖旧弧长区间 [k*n/F, (k+1)*n/F)，
+  // 取该区间内旧方向按重叠长度的加权向量平均（不是数值平均，故 ±180° 处不会算错）。
+  // 区间与旧格对齐时（F 是 n 的整数倍，或 F === n）输出逐格等于原手绘。
+  const out = new Array(F);
+  for (let k = 0; k < F; k++){
+    const lo = k * n / F, hi = (k + 1) * n / F;
+    const i0 = Math.max(0, Math.floor(lo)), i1 = Math.min(n - 1, Math.ceil(hi));
+    let sx = 0, sy = 0, wsum = 0;
+    for (let i = i0; i <= i1; i++){
+      const ov = Math.min(hi, i + 1) - Math.max(lo, i);
+      if (ov <= 1e-12) continue;
+      const th = u[i] * Math.PI / 180;
+      sx += ov * Math.cos(th); sy += ov * Math.sin(th); wsum += ov;
+    }
+    const th = wsum > 1e-12 ? Math.atan2(sy, sx)
+                            : u[Math.min(n - 1, Math.floor((lo + hi) / 2))] * Math.PI / 180;
+    out[k] = th * 180 / Math.PI;
+  }
+  // v4.0.0：取消「角向闭合校正」。v3.9.2 曾把重采样后这一瓣的末方向强行摊到
+  // 360°/瓣数，而镜像补全的一瓣本来就左右对称、净转角接近 0°——硬把它张开 45°
+  // 正是「手绘风格生成出来跟画的不一样」的直接原因。整朵的闭合由 P 份旋转复制
+  // 天然保证，无需凑张角。重采样从此只做「改密度、不改形状」。
+  for (let k = 0; k < F; k++) out[k] = norm360(out[k]);
+  return out;
+}
+// 估算一瓣轮廓的“起伏处数”（方向折返次数 + 1），用于提示当前物量装得下多少细节
+function __hdFeatures(seq){
+  if (!seq || seq.length < 3) return seq ? seq.length : 0;
+  const d = [];
+  for (let i = 0; i < seq.length; i++){ const v = parseFloat(seq[i]);
+    if (!isFinite(v) || Math.round(v) === 999) continue; d.push(v); }
+  if (d.length < 3) return 1;
+  let c = 0, sign = 0;
+  for (let i = 1; i < d.length; i++){
+    let x = d[i] - d[i-1]; while (x > 180) x -= 360; while (x < -180) x += 360;
+    const s = x > 1e-6 ? 1 : (x < -1e-6 ? -1 : 0);
+    if (s !== 0){ if (sign !== 0 && s !== sign) c++; sign = s; }
+  }
+  return Math.max(1, c + 1);
+}
+// 整朵反推「一瓣应有几格」：总轨道数先扣掉首尾直线，再按瓣数平分
+function hdPerPetalFromRecord(m){
+  const P = parseInt(m && m.petals, 10);
+  if (!m || !m.angles || !m.angles.length || !(P >= 2)) return 0;
+  const lead = m.straight ? 6 : 0;
+  const core = m.angles.length - lead;
+  if (core <= 0 || core % P !== 0) return 0;
+  return core / P;
+}
+// 从一条记忆记录里取出「完整一瓣」的绝对切线角序列。
+// v4.0.0：仍然不盲信记录里的 firstPetal —— 早期版本存下的可能是未镜像的半瓣，
+// 或者带着旧镜像公式留下的弓形。一律优先从完整 angleData 反推第一瓣。
+// 现在先拿整朵反推出「每瓣几格」，只有 firstPetal 的格数对得上才用它，否则一律从完整
+// angleData 里切第一瓣（那才是你在预览里真正看到的那朵）。
+function hdSectorFromRecord(m){
+  if (!m) return null;
+  const isZero = x => { const v = Math.abs(norm360(parseFloat(x))); return v < 1e-6 || v > 360 - 1e-6; };
+  const P = parseInt(m.petals, 10);
+  const per = hdPerPetalFromRecord(m);
+  const fpLen = (m.firstPetal && m.firstPetal.length) || 0;
+  // ① 首选：整朵反推出来的那一瓣（与预览逐格同源，绝不会串形）
+  if (per > 1 && m.angles && m.angles.length >= per * (P || 1)){
+    const lead = m.straight ? 3 : 0;
+    return m.angles.slice(lead, lead + per);
+  }
+  // ② 格数能对上（或推不出来）时用记录里的 firstPetal
+  if (m.firstPetal && m.firstPetal.length > 1 && (!per || Math.abs(fpLen - per) <= 1))
+    return m.firstPetal.slice();
+  // ③ 勾了「首尾直线」但没记 straight：识别前后各 3 格 0 度，剥掉后再按瓣数切
+  if (m.angles && m.angles.length > 8 && P >= 2){
+    const t = m.angles;
+    if (isZero(t[0]) && isZero(t[1]) && isZero(t[2]) &&
+        isZero(t[t.length - 1]) && isZero(t[t.length - 2]) && isZero(t[t.length - 3])){
+      const core = t.slice(3, t.length - 3);
+      if (core.length % P === 0 && core.length / P > 1) return core.slice(0, core.length / P);
+    }
+  }
+  // ④ 再退回原始绘制输入（若当时开了自动镜像，这里只有半瓣，仅作最后兜底）
+  if (m.customEditPoints && m.customEditPoints.length > 1) return m.customEditPoints.slice();
+  return null;
+}
+// 从记忆库中取出已勾选「加入随机」的手绘模板
+function getHanddrawnPool(){
+  const pool = [];
+  for (const m of memorySnows){
+    if (!m || !m.inRandom) continue;
+    const src = hdSectorFromRecord(m);
+    if (src && src.length > 1) pool.push({ src: src, id: m.id, petals: parseInt(m.petals, 10) || 0,
+      mirrorOn: !!m.mirrorOn, netSpan: (typeof m.netSpan === 'number' ? m.netSpan : hdNetSpan(src)) });
+  }
+  return pool;
+}
+
+function sampleStyleSector(style, P, F, dir){
+  if (style.family === 'handdrawn') return handdrawnSector(style._src, F, P, style._srcP || 0, dir);
+  let fn;
+  const half = Math.PI / P;
+  if (style.family === 'crystal') return polylineAngles(style.wp, F, dir);
+  if (style.family === 'sawtooth') return polylineAngles(style.saw.wp, F, dir);
+  if (style.family === 'dendrite') return polylineAngles(style.dend.wp, F, dir);
+  if (style.family === 'tire'){
+    const tr = style.tire;
+    const N1 = Math.max(8, Math.min(48, Math.ceil(F * 0.9) + 4));
+    const side = [];
+    for (let i = 0; i <= N1; i++){
+      const t = i / N1;
+      const th = -half + 2 * half * t;
+      const base = tr.rHub + (tr.rOut - tr.rHub) * Math.pow(Math.sin(Math.PI * t), 0.85);
+      const tread = tr.treadAmp * Math.cos(2 * Math.PI * tr.nTread * t) * Math.sin(Math.PI * t);
+      const rr = base + tread;
+      side.push([rr * Math.cos(th), rr * Math.sin(th)]);
+    }
+    const all = side.slice();
+    for (let i = N1 - 1; i >= 0; i--) all.push([side[i][0], -side[i][1]]);
+    return polylineAngles(all, F, dir);
+  }
+  if (style.family === 'spiro'){
+    const a = 1 - 1 / P, d = style.k / P;
+    const rot = style.rot || 0;
+    fn = t => { const tf = t * 2 * Math.PI / P + rot;
+      const x = a * Math.cos(tf) + d * Math.cos((P - 1) * tf);
+      const y = a * Math.sin(tf) - d * Math.sin((P - 1) * tf);
+      return [x, dir * y]; };
+  }
+  else if (style.family === 'irregular'){
+    const ir = style.irr, its = ir.t, ivs = ir.v;
+    fn = t => { let prof = catmullRom(its, ivs, t); if (prof < 0) prof = 0; if (prof > 1.20) prof = 1.20;
+      const rr = ir.hub + (1 - ir.hub) * prof, win = Math.sin(Math.PI * t);
+      const wob = win * (ir.curl * Math.sin(Math.PI * t) + ir.wobA * Math.sin(2 * Math.PI * ir.wobW * t + ir.wobPh));
+      const th = dir * (-half + 2 * half * phiEase(style, t) + wob);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'magic'){
+    const mg = style.magic, nLay = mg.radii.length;
+    const mpt = (r, th) => [r * Math.cos(th), dir * r * Math.sin(th)];
+    const edgeR = (R, ty) => ty === 'star' ? R * mg.concave : (ty === 'scallop' ? R * (1 - mg.scallopA / 2) : R);
+    const arcN = R => Math.max(16, Math.min(48, Math.ceil(R * 2 * half * 6) + 6));
+    const pieces = []; let curR = mg.hub;
+    const pushSpoke = (rTo, th) => { const f = mpt(curR, th), t = mpt(rTo, th);
+      if (Math.hypot(t[0] - f[0], t[1] - f[1]) > 1e-9) pieces.push([f, t]); curR = rTo; };
+    for (let lk = 0; lk < nLay; lk++){
+      const even = (lk % 2 === 0), thS = even ? -half : half, thE = even ? half : -half;
+      const R = mg.radii[lk], ty = mg.types[lk]; let lpts = [];
+      pushSpoke(edgeR(R, ty), thS);
+      if (ty === 'poly') lpts = [mpt(R, thS), mpt(R * Math.cos(half), 0), mpt(R, thE)];
+      else if (ty === 'star') lpts = [mpt(R * mg.concave, thS), mpt(R, 0), mpt(R * mg.concave, thE)];
+      else if (ty === 'scallop'){ const nSS = arcN(R);
+        for (let s1 = 0; s1 <= nSS; s1++){ const th1 = thS + (thE - thS) * s1 / nSS;
+          const rr1 = R * (1 - mg.scallopA / 2 + mg.scallopA / 2 * Math.cos(Math.PI * th1 / (2 * half)));
+          lpts.push(mpt(rr1, th1)); } }
+      else { const nCS = arcN(R);
+        for (let c1 = 0; c1 <= nCS; c1++) lpts.push(mpt(R, thS + (thE - thS) * c1 / nCS)); }
+      pieces.push(lpts); }
+    pushSpoke(mg.hub, half);
+    const flat = [pieces[0][0]];
+    for (const pc of pieces) for (let q = 1; q < pc.length; q++) flat.push(pc[q]);
+    const cum = [0]; for (let i = 1; i < flat.length; i++)
+      cum.push(cum[i - 1] + Math.hypot(flat[i][0] - flat[i - 1][0], flat[i][1] - flat[i - 1][1]));
+    const tot = cum[cum.length - 1]; let lo = 0;
+    const mfn = t => { const s = t * tot;
+      if (s <= 0) return flat[0]; if (s >= tot) return flat[flat.length - 1];
+      let l = lo, r = flat.length - 1; while (l < r){ const m = (l + r) >> 1; if (cum[m] < s) l = m + 1; else r = m; }
+      lo = Math.max(0, l - 1); const sl = cum[l] - cum[l - 1], tt = sl > 1e-12 ? (s - cum[l - 1]) / sl : 0;
+      return [flat[l - 1][0] + (flat[l][0] - flat[l - 1][0]) * tt, flat[l - 1][1] + (flat[l][1] - flat[l - 1][1]) * tt]; };
+    return samplePetalCurve(mfn, F);
+  }
+  else if (style.family === 'harmony'){
+    const hm = style.harm;
+    fn = t => { const bump = Math.pow(4 * t * (1 - t), hm.p), win = Math.sin(Math.PI * t);
+      let mod = 0; for (const h of hm.harms) mod += h.a * Math.sin(2 * Math.PI * h.f * t + h.ph);
+      let prof = bump * (1 + mod * win); if (prof < 0) prof = 0; if (prof > 1.20) prof = 1.20;
+      const rr = hm.hub + (1 - hm.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + hm.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'burst'){
+    const bs = style.burst;
+    fn = t => { const main = Math.pow(4 * t * (1 - t), bs.p);
+      const d1 = Math.abs(t - bs.pos), d2 = Math.abs(t - (1 - bs.pos));
+      const sub = Math.max(0, 1 - Math.min(d1, d2) / bs.w);
+      let prof = Math.max(main, bs.alt * sub); if (prof > 1.15) prof = 1.15;
+      const rr = bs.hub + (1 - bs.hub) * prof, win = Math.sin(Math.PI * t);
+      const th = dir * (-half + 2 * half * phiEase(style, t) + bs.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'lace'){
+    const lc = style.lace;
+    fn = t => { const outB = Math.pow(4 * t * (1 - t), lc.pOut), win = Math.sin(Math.PI * t);
+      let inB = 0; const ti = t - lc.shift;
+      if (ti > 0 && ti < 1) inB = Math.pow(4 * ti * (1 - ti), lc.pIn) * win;
+      const prof = Math.max(outB, lc.inner * inB);
+      const rr = lc.hub + (1 - lc.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + lc.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'peaks'){
+    const pk2 = style.pk;
+    fn = t => { let prof = 0;
+      for (const q of pk2.peaks){ const u = (t - q.c) / q.w;
+        if (u > -1 && u < 1){ const us = u >= 0 ? u / (1 + q.sk * 0.5) : u / (1 - q.sk * 0.5);
+          if (us > -1 && us < 1){ const val = q.h * Math.pow(1 - us * us, q.e); if (val > prof) prof = val; } } }
+      const winK = Math.sin(Math.PI * t);
+      prof = Math.min(1.10, Math.max(prof, pk2.floor * winK));
+      const rr = pk2.hub + (1 - pk2.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + pk2.curl * winK);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'zag'){
+    const zg = style.zag;
+    const wpZ = [[zg.hub * Math.cos(half), -zg.hub * Math.sin(half)]];
+    for (const wz of zg.wpts){ const angZ = wz.a * half;
+      if (wz.spike){ const rIn = Math.max(zg.hub + 0.02, wz.r - 0.035);
+        wpZ.push([rIn * Math.cos(angZ), rIn * Math.sin(angZ)]);
+        const rS = Math.min(wz.r + 0.06, zg.rTip + 0.02);
+        wpZ.push([rS * Math.cos(angZ), rS * Math.sin(angZ)]); }
+      wpZ.push([wz.r * Math.cos(angZ), wz.r * Math.sin(angZ)]); }
+    wpZ.push([zg.rTip + zg.tipSpike, 0]);
+    const ulZ = wpZ.length; for (let u = ulZ - 2; u >= 0; u--) wpZ.push([wpZ[u][0], -wpZ[u][1]]);
+    return polylineAngles(wpZ, F, dir);
+  }
+  else if (style.family === 'pleat'){
+    const pt2 = style.pleat;
+    fn = t => { let prof = 0;
+      for (let p = 0; p < pt2.n; p++){ const cP = (p + 0.5) / pt2.n, wP = 0.46 / pt2.n, uP = (t - cP) / wP;
+        if (uP > -1 && uP < 1){ const cv = pt2.pleats[p].h * Math.pow(Math.cos(uP * Math.PI / 2), pt2.pleats[p].e);
+          if (cv > prof) prof = cv; } }
+      const winP = Math.pow(Math.sin(Math.PI * t), 0.55);
+      prof = Math.min(1.05, prof) * winP + pt2.floor * Math.sin(Math.PI * t) * Math.sin(Math.PI * t);
+      const rr = pt2.hub + (1 - pt2.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + pt2.curl * Math.sin(Math.PI * t));
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'frost'){
+    const fz = style.frost;
+    fn = t => {
+      const win = Math.sin(Math.PI * t);
+      const spike = Math.pow(win, fz.p);
+      const haze = 1 + fz.needleA * Math.sin(2 * Math.PI * fz.needles * t + fz.ph) * win;
+      let prof = spike * haze;
+      if (prof < 0) prof = 0;
+      if (prof > 1.15) prof = 1.15;
+      const rr = fz.hub + (1 - fz.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + fz.drift * win * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'fern'){
+    const fm = style.fern;
+    fn = t => {
+      const win = Math.sin(Math.PI * t);
+      const main = Math.pow(win, fm.p);
+      const leaves = fm.leafA * Math.abs(Math.sin(Math.PI * fm.leafN * t)) * win;
+      let prof = main + leaves;
+      if (prof > 1.15) prof = 1.15;
+      const rr = fm.hub + (1 - fm.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + fm.curl * win + fm.leafSkew * win * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'web'){
+    const wb = style.web;
+    fn = t => {
+      const win = Math.sin(Math.PI * t);
+      const main = Math.pow(win, wb.p);
+      const ringMod = 1 + wb.ringA * Math.sin(2 * Math.PI * wb.ringN * t + wb.ringPh);
+      let prof = main * ringMod;
+      if (prof < 0) prof = 0;
+      if (prof > 1.15) prof = 1.15;
+      const rr = wb.hub + (1 - wb.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + wb.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'bead'){
+    const bd = style.bead;
+    fn = t => {
+      const win = Math.sin(Math.PI * t);
+      const main = Math.pow(win, bd.p);
+      const u = t * bd.beadN;
+      const frac = u - Math.floor(u);
+      const dist = Math.min(frac, 1 - frac);
+      const bead = bd.beadA * Math.exp(-Math.pow(dist / bd.beadW, 2));
+      let prof = main + bead * win;
+      if (prof > 1.15) prof = 1.15;
+      const rr = bd.hub + (1 - bd.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + bd.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'quatrefoil'){
+    const qtf = style.qtf;
+    fn = t => {
+      const phi = -half + 2 * half * t;
+      const rr0 = Math.pow(Math.max(0, Math.cos(P * phi / 2)), qtf.p);
+      const rr = qtf.hub + (1 - qtf.hub) * rr0;
+      const th = dir * (phi + qtf.curl * Math.sin(Math.PI * t));
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'shell'){
+    const sh = style.shell;
+    fn = t => {
+      const win = Math.sin(Math.PI * t);
+      const main = Math.pow(win, sh.p);
+      const scallop = sh.scallopA * Math.abs(Math.sin(Math.PI * sh.scallopN * t + sh.scallopPh)) * win;
+      let prof = main + scallop;
+      if (prof > 1.15) prof = 1.15;
+      const rr = sh.hub + (1 - sh.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + sh.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'ripple'){
+    const rp = style.rip;
+    fn = t => {
+      const win = Math.sin(Math.PI * t);
+      const main = Math.pow(win, rp.p);
+      const w1 = rp.waveA * Math.sin(2 * Math.PI * rp.waveN * t + rp.ph);
+      const w2 = rp.wave2A * Math.sin(2 * Math.PI * rp.wave2N * t + 1.3);
+      let prof = main * (1 + w1 + w2);
+      if (prof < 0) prof = 0;
+      if (prof > 1.15) prof = 1.15;
+      const rr = rp.hub + (1 - rp.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + rp.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'hook'){
+    const hk = style.hook;
+    fn = t => {
+      const win = Math.sin(Math.PI * t);
+      const main = Math.pow(win, hk.p);
+      const rr = hk.hub + (1 - hk.hub) * main;
+      const u = t - hk.hookT;
+      const hook = hk.hookA * Math.exp(-Math.pow(u / 0.22, 2)) * (t > hk.hookT ? 1 : 0.4);
+      const th = dir * (-half + 2 * half * phiEase(style, t) + hook + hk.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'star'){
+    const st = style.star;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, st.p);
+      for (let k = 0; k < st.cs.length; k++) prof += st.sa * Math.exp(-Math.pow((t - st.cs[k]) / st.sw, 2)) * win;
+      if (prof > 1.15) prof = 1.15;
+      const rr = st.hub + (1 - st.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + st.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'crown'){
+    const cr = style.crown;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, cr.p);
+      for (let k = 0; k < cr.ct.length; k++) prof += cr.ta * Math.exp(-Math.pow((t - cr.ct[k]) / cr.tw, 2)) * win;
+      prof -= cr.notch * Math.exp(-Math.pow((t - 0.5) / 0.10, 2)) * win;
+      if (prof < 0) prof = 0; if (prof > 1.15) prof = 1.15;
+      const rr = cr.hub + (1 - cr.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + cr.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'tulip'){
+    const tp = style.tulip;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, tp.p);
+      prof += tp.cup * Math.exp(-Math.pow((t - 0.30) / 0.20, 2)) * win;
+      prof -= tp.notch * Math.exp(-Math.pow((t - 0.5) / 0.13, 2)) * win;
+      if (prof < 0) prof = 0; if (prof > 1.15) prof = 1.15;
+      const rr = tp.hub + (1 - tp.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + tp.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'gear'){
+    const g = style.gear;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, 0.30);
+      for (let k = 0; k < g.gt.length; k++) prof -= g.ga * Math.exp(-Math.pow((t - g.gt[k]) / g.gw, 2)) * win;
+      if (prof < 0) prof = 0; if (prof > 1.15) prof = 1.15;
+      const rr = g.hub + (1 - g.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + g.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'droplet'){
+    const d = style.drop;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, d.p);
+      for (let k = 0; k < d.cd.length; k++) prof += d.da * Math.exp(-Math.pow((t - d.cd[k]) / d.dw, 2)) * win;
+      if (prof > 1.15) prof = 1.15;
+      const rr = d.hub + (1 - d.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + d.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'featherfin'){
+    const f = style.fin;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, f.p);
+      prof += f.fa * Math.abs(Math.sin(Math.PI * f.nb * t)) * win;
+      if (prof > 1.15) prof = 1.15;
+      const rr = f.hub + (1 - f.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + f.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'lotus'){
+    const lo = style.lotus;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, lo.p);
+      prof += lo.sh * Math.exp(-Math.pow((t - 0.28) / 0.12, 2)) * win + lo.sh * Math.exp(-Math.pow((t - 0.72) / 0.12, 2)) * win;
+      prof -= lo.crease * Math.exp(-Math.pow((t - 0.5) / 0.10, 2)) * win;
+      if (prof < 0) prof = 0; if (prof > 1.15) prof = 1.15;
+      const rr = lo.hub + (1 - lo.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + lo.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'lozenge'){
+    const lz = style.luz;
+    fn = t => { const win = Math.sin(Math.PI * t);
+      const u = t * lz.nl; const tri = 1 - Math.abs(2 * (u - Math.floor(u)) - 1);
+      const lob = Math.pow(tri, lz.round);
+      let prof = Math.pow(win, lz.p) * (1 - lz.la + lz.la * lob);
+      if (prof > 1.15) prof = 1.15;
+      const rr = lz.hub + (1 - lz.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + lz.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'bubble'){
+    const b = style.bub;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, b.p);
+      for (let k = 0; k < b.cb.length; k++) prof += b.ba * Math.exp(-Math.pow((t - b.cb[k]) / b.wb[k], 2)) * win;
+      if (prof > 1.18) prof = 1.18;
+      const rr = b.hub + (1 - b.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + b.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'antler'){
+    const a = style.ant;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, a.p);
+      prof += a.fa * Math.exp(-Math.pow((t - a.fp) / a.fw, 2)) * win;
+      prof += a.fa * Math.exp(-Math.pow((t - (1 - a.fp)) / a.fw, 2)) * win;
+      if (prof > 1.15) prof = 1.15;
+      const rr = a.hub + (1 - a.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + a.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'spiralarm'){
+    const sp = style.spir;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, sp.p) + sp.tip * Math.pow(win, 3);
+      if (prof > 1.12) prof = 1.12;
+      const rr = sp.hub + (1 - sp.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + (sp.curl + sp.drift * win) * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else if (style.family === 'twinwave'){
+    const w = style.twv;
+    fn = t => { const win = Math.sin(Math.PI * t); let prof = Math.pow(win, w.p);
+      prof *= 1 + w.a1 * Math.sin(2 * Math.PI * w.k1 * t + w.ph) + w.a2 * Math.sin(2 * Math.PI * w.k2 * t);
+      if (prof < 0) prof = 0; if (prof > 1.15) prof = 1.15;
+      const rr = w.hub + (1 - w.hub) * prof;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + w.curl * win);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  else {
+    const p = style.p, hub = style.hub, curl = style.curl, ra = style.rippleA, rw = style.rippleW;
+    const raPh = style.ripplePh || 0, skew = style.skew || 0;
+    const pt = style.petalType || 'classic';
+    fn = t => {
+      let bump;
+      const ripple = 1 + ra * Math.sin(2 * Math.PI * rw * t + raPh);
+      if (pt === 'heart'){ const t2 = t * 2;
+        if (t2 <= 1){ const lt = t2; bump = Math.pow(Math.sin(Math.PI * lt), 0.85) * (1 - 0.35 * Math.pow(Math.sin(Math.PI * lt * 0.5), 2)); }
+        else { const rt = t2 - 1; bump = Math.pow(Math.sin(Math.PI * (1 - rt)), 0.85) * (1 - 0.35 * Math.pow(Math.sin(Math.PI * (1 - rt) * 0.5), 2)); }
+        bump = Math.max(0, bump); }
+      else if (pt === 'teardrop'){ const taper = Math.pow(t, 0.7) * Math.pow(1 - t, 0.55);
+        bump = Math.pow(Math.sin(Math.PI * t), 1.3) * taper * 2.4;
+        bump = Math.max(0, Math.min(1.15, bump)); }
+      else if (pt === 'notch'){
+        const base = Math.pow(Math.sin(Math.PI * t), p);
+        const notch = 1 - 0.45 * Math.exp(-Math.pow((t - 0.5) / 0.08, 2));
+        bump = base * notch;
+      }
+      else if (pt === 'fan'){
+        bump = Math.pow(t, 0.35) * Math.pow(1 - t, 1.8) * 3.2;
+        bump = Math.max(0, Math.min(1.15, bump));
+      }
+      else if (pt === 'blade'){
+        bump = Math.pow(Math.sin(Math.PI * t), p + 0.8);
+      }
+      else if (pt === 'cloud'){
+        const base = Math.pow(Math.sin(Math.PI * t), p);
+        const c1 = 0.20 * Math.exp(-Math.pow((t - 0.30) / 0.10, 2));
+        const c2 = 0.28 * Math.exp(-Math.pow((t - 0.50) / 0.12, 2));
+        const c3 = 0.20 * Math.exp(-Math.pow((t - 0.70) / 0.10, 2));
+        bump = base + c1 + c2 + c3;
+      }
+      else bump = Math.pow(4 * t * (1 - t), p);
+      const rr = hub + (1 - hub) * bump * ripple;
+      const th = dir * (-half + 2 * half * phiEase(style, t) + curl * Math.sin(Math.PI * t)
+                        + skew * Math.sin(2 * Math.PI * t) * 0.5);
+      return [rr * Math.cos(th), rr * Math.sin(th)]; };
+  }
+  return samplePetalCurve(applyDeco(fn, style, half, dir, P), F);
+}
+
+function genAllAngles(style, P, fArr, dir, precision){
+  const rot = dir * 360 / P, all = [], first = [], petalLens = [];
+  const quant = x => norm360(Math.round(x / precision) * precision);
+  for (let j = 0; j < P; j++){
+    const seg = sampleStyleSector(style, P, fArr[j], dir);
+    petalLens.push(seg.length);
+    for (let i = 0; i < seg.length; i++){ const a = norm360(quant(seg[i]) + j * rot + style.baseRot);
+      all.push(a); if (j === 0) first.push(a); } }
+  return { all, first, petalLens }; }
+
+/** v4.1.0：B / C 面板的「手绘保真分配」开关。
+ *  勾选（默认）= 先定好用哪朵手绘模板，再按它的<b>源瓣数 / 源每瓣格数</b>反推总物量的分配，
+ *  必要时把总轨道数吸附到源格数的整数倍（吸附幅度 ≤ 12%），换取「逐格全等 / 严格保形」；
+ *  取消 = 走通用智能拆分，严格守住你输入的总轨道数（瓣数与格数都可能偏离手绘源）。*/
+function hdFidOn(){
+  const el = (typeof $ === 'function') ? $('hdFidelity') : null;
+  return el ? !!el.checked : true;
+}
+
+/** v4.1.0：把池记录组装成 pickStyle 认可的手绘 style 对象（供 B / C 提前定模板后复用）。*/
+function hdStyleFromPick(pick){
+  return { family: 'handdrawn', baseRot: 0, _src: pick.src,
+    _srcF: pick.src.length, _srcP: pick.petals || 0,
+    _mirrorSrc: !!pick.mirrorOn, _srcSpan: pick.netSpan || 0,
+    hdName: '手绘模板#' + pick.id };
+}
+
+/** v4.1.0：从手绘池里挑一朵「最贴当前总轨道数 N」的模板。
+ *  判据：源整朵物量 Psrc·nsrc 与 N 的相对差最小——既贴形状又贴物量的那朵才是最优；
+ *  差距在同一档（≤15%）里保留随机流抽取，刷新仍然会换模板，不会锁死成同一朵。*/
+function hdBestMatch(pool, N, rnd){
+  if (!pool || !pool.length) return null;
+  if (pool.length === 1) return pool[0];
+  const sc = pool.map(x => ({ x: x,
+    srcTotal: (x.petals >= 2 ? x.petals : 8) * x.src.length }))
+    .map(o => ({ x: o.x, srcTotal: o.srcTotal,
+      gap: Math.abs(o.srcTotal - N) / Math.max(1, N) }))
+    .sort((a, b) => a.gap - b.gap);
+  const band = sc.filter(o => o.gap <= Math.max(sc[0].gap, 0.15));
+  return (band.length > 1 && rnd) ? band[Math.floor(rnd() * band.length)].x : band[0].x;
+}
+
+/** v4.1.0：手绘模板专用拆分——「保真优先」而非「凑整优先」。
+ *  每瓣格数 F 与源格数 n 的关系决定还原度（实测口径，见使用说明 v4.0.0 段）：
+ *    F === n        → 与 D 面板逐格全等（角差 0）
+ *    F === k·n      → 整数倍上采样，形状严格复现（0.00%）
+ *    F > n（非整倍） → 上采样，只增密度，偏离 ≤1%
+ *    F < n          → 降采样，按 n/F 比例丢细节；F < 2×起伏处数时明显塌形
+ *  所以这里先锁瓣数（瓣数一变整朵的份数与步进角都变，看着就不是那一朵），
+ *  再在容差带内挑保真分最高的每瓣格数。源瓣数装不下时才降/升瓣数，并给出说明。*/
+function splitTotalHD(N, src, srcP){
+  const n = (src && src.length) || 0;
+  const feats = n ? Math.max(1, __hdFeatures(src)) : 1;
+  const tol = Math.max(3, Math.round(N * 0.12));      // 吸附上限：总轨道数最多微调 12%
+  const W = 0.06;                                     // 每偏离 1 轨的罚分
+  const SP = (srcP >= 2 ? srcP : 0);
+
+  function fide(F){
+    if (!n) return 0;
+    if (F === n) return 6.0;                          // 逐格全等
+    if (F > n && F % n === 0) return 5.0;             // 整数倍上采样：严格保形
+    if (F > n) return 2.6 - Math.min(1.2, (F / n - 1) * 0.5);
+    let s = -(n / F - 1) * 1.7;                       // 降采样罚
+    if (F < 2 * feats) s -= 1.6;                      // 起伏处数都装不下
+    return s;
+  }
+  function scan(P, pPenalty){
+    let b = null;
+    const FMAX = Math.min(256, Math.floor(4096 / P));
+    for (let F = 1; F <= FMAX; F++){
+      const diff = Math.abs(P * F - N);
+      if (diff > tol) continue;
+      const s = fide(F) - diff * W + pPenalty;
+      if (!b || s > b.s) b = { P: P, F: F, s: s, diff: diff };
+    }
+    return b;
+  }
+
+  let best = null, swapped = false;
+  if (SP){
+    best = scan(SP, 3.0);                            // ① 首选：瓣数 = 源瓣数
+    // 源瓣数下每瓣只剩 ≤3 格 → 一瓣连花瓣都画不出来，此时宁可少复制几份：
+    // 换瓣数不改变单瓣形状（实测偏离 0.00%），而每瓣格数不够是直接抹平轮廓。
+    if ((!best || best.F < 4) && Math.floor(N / 2) >= 4){ best = null; swapped = true; }
+  }
+  if (!best){
+    // ② 退让：在 2–64 瓣里找「每瓣格数最贴源」的组合，瓣数偏离给渐进罚分
+    let bp = null;
+    for (let P = 2; P <= 64; P++){
+      const pen = SP ? -Math.abs(Math.log(P / SP)) * 1.1 : (P >= 6 && P <= 14 ? 0.3 : -0.2);
+      const r = scan(P, pen);
+      if (!r) continue;
+      if (r.F < 2) continue;
+      if (!bp || r.s > bp.s) bp = r;
+    }
+    if (bp) best = bp;
+  }
+  if (!best){                                        // ③ 兜底：完全按输入总数硬切
+    const P = SP || Math.max(2, Math.min(64, Math.round(N / 12)));
+    const F = Math.max(1, Math.min(256, Math.round(N / P)));
+    best = { P: P, F: F, s: 0, diff: Math.abs(P * F - N) };
+  }
+
+  let note;
+  if (SP && best.P === SP){
+    if (!n) note = '源格数未知，按源瓣数 ' + SP + ' 平分';
+    else if (best.F === n) note = '每瓣 ' + best.F + ' 格 = 手绘源格数 → 与 D 面板<b>逐格全等</b>';
+    else if (best.F > n && best.F % n === 0) note = '每瓣 ' + best.F + ' 格 = 源 ' + n + ' 格的 ' + (best.F / n) + ' 倍上采样 → 形状<b>严格复现</b>';
+    else if (best.F > n) note = '每瓣 ' + best.F + ' 格（源 ' + n + ' 格，上采样只加密度、不丢细节）';
+    else note = '每瓣 ' + best.F + ' 格（源 ' + n + ' 格，降采样：起伏约 ' + feats + ' 处，' + best.F + ' 格最多装得下 ' + Math.floor(best.F / 2) + ' 处' + (best.F < 2 * feats ? '，会塌——想全留请填 ≥ ' + (SP * 2 * feats) : '') + '）';
+  } else if (SP){
+    const per0 = Math.floor(N / SP);
+    note = '总物量 ' + N + ' 装不下源瓣数 ' + SP + '（每瓣仅 ' + per0 + ' 格会塌成楔形），'
+      + '改用 ' + best.P + ' 瓣 × ' + best.F + ' 格：一瓣形状原样不动，只变复制份数；'
+      + '想要整朵 ' + SP + ' 瓣请填 ≥ ' + (SP * Math.max(4, Math.min(2 * feats, n || 8))) + ' 轨';
+  } else note = '该记录未存瓣数，按每瓣最贴源格数分配';
+
+  return { petals: best.P, perPetal: best.F, total: best.P * best.F,
+    note: note, snapped: (best.P * best.F !== N), swapped: swapped };
+}
+
+/** 手绘模板专用：把「源瓣数 / 源每瓣格数」作为 splitTotal 的偏好与上下限放宽依据。
+ *  非手绘风格一律返回 null，行为与旧版完全一致。*/
+/** v4.1.0：B 面板的动态说明——让你<b>填总数之前</b>就知道手绘池里最贴的那朵是几瓣几格、
+ *  以及保真分配会把总数微调多少。非手绘风格 / 池为空时给对应的引导文案。*/
+function updateBHint(){
+  try{
+    const el = (typeof $ === 'function') ? $('bHdHint') : null;
+    if (!el) return;
+    const st = $('style'); const fam = st ? st.value : '';
+    if (fam !== 'handdrawn'){
+      el.innerHTML = '当前风格不是 🎨 手绘模板：总轨道数走通用智能拆分。切到手绘模板后这里会显示源瓣数与源格数。';
+      el.style.opacity = .62; return;
+    }
+    const pool = getHanddrawnPool();
+    if (!pool.length){
+      el.innerHTML = '⚠️ 手绘池为空：先在 D 面板画一朵 → 生成 → 在记忆卡片上点绿色「＋ 加入随机生成器」，再回这里填总轨道数。';
+      el.style.opacity = 1; return;
+    }
+    const tt = $('totalTracks');
+    const N = Math.max(6, parseInt(tt && tt.value, 10) || 128);
+    const mk = hdBestMatch(pool, N, null);
+    const n = mk.src.length, p = (mk.petals >= 2 ? mk.petals : 0);
+    const sp = splitTotalHD(N, mk.src, p);
+    el.style.opacity = 1;
+    el.innerHTML = '🎨 池内 ' + pool.length + ' 朵 ｜ 最贴 ' + N + ' 轨的源：<b>'
+      + (p ? p + ' 瓣 × ' : '单瓣 × ') + n + ' 格（整朵 ' + (p || 1) * n + ' 轨）</b>'
+      + (hdFidOn()
+          ? ' ｜ <b>保真分配开</b>：将给出 <b>' + sp.petals + ' 瓣 × ' + sp.perPetal + ' 轨 = '
+            + (sp.petals * sp.perPetal) + '</b>（最多微调 ±' + Math.max(3, Math.round(N * 0.12))
+            + ' 轨）— ' + sp.note
+          : ' ｜ 保真分配<b>关</b>：严格守 ' + N + ' 轨，瓣数/格数按通用比例挑，可能不像手绘那一朵')
+      + '<br>想逐格照抄：把总轨道数填成 <b>' + ((p || 1) * n) + '</b>（= 手绘源整朵物量）并保持瓣数为 '
+      + (p || '源') + ' 瓣。';
+  }catch(e){}
+}
+
+function hdSplitPref(fam, N){
+  if (fam !== 'handdrawn') return null;
+  const pool = getHanddrawnPool();
+  if (!pool.length) return null;
+  let sumP = 0, sumF = 0, maxF = 0, maxP = 0;
+  for (const x of pool){
+    const f = x.src.length, p = x.petals || 0;
+    sumF += f; if (f > maxF) maxF = f;
+    if (p >= 2){ sumP += p; if (p > maxP) maxP = p; }
+  }
+  const avgF = Math.round(sumF / pool.length);
+  const avgP = Math.round(sumP / Math.max(1, pool.filter(x => (x.petals || 0) >= 2).length)) || 8;
+  // v4.1.0：已知总轨道数时，偏好改成「实际最可能被选中的那一朵」的源瓣数/源格数，
+  // 而不是池平均——否则池里同时有 8×40 和 6×10 时，会按均值去凑一个谁都不像的组合。
+  if (N > 0 && pool.length){
+    const mk = hdBestMatch(pool, N, null);
+    if (mk && mk.src.length > 1){
+      return { P: (mk.petals >= 2 ? mk.petals : avgP), F: mk.src.length,
+               pMin: Math.max(2, Math.min(avgP, maxP, mk.petals >= 2 ? mk.petals : avgP)),
+               pMax: Math.max(16, maxP, mk.petals >= 2 ? mk.petals : 16),
+               fMin: Math.min(2, mk.src.length), fMax: Math.max(32, maxF, mk.src.length) };
+    }
+  }
+  return { P: avgP, F: avgF, pMin: Math.max(2, Math.min(avgP, maxP)), pMax: Math.max(16, maxP),
+           fMin: Math.min(2, avgF), fMax: Math.max(32, maxF) };
+}
+
+function splitTotal(N, rnd, fam, opt){
+  const tiny  = N < 48;
+  const small = N < 96;
+  let P_MIN = tiny ? 4 : 6;
+  let P_MAX = tiny ? 10 : (small ? 14 : 16);
+  let F_MIN = tiny ? 4 : (small ? 5 : 6);
+  let F_MAX = tiny ? 12 : (small ? 20 : 32);
+  // opt 只在「手绘模板」时传入：放宽上下限并按手绘源比例打分，使 B 给的组合更贴原形
+  if (opt){
+    if (opt.pMax) P_MAX = Math.max(P_MAX, opt.pMax);
+    if (opt.fMax) F_MAX = Math.max(F_MAX, opt.fMax);
+    if (opt.pMin) P_MIN = Math.min(P_MIN, opt.pMin);
+    if (opt.fMin) F_MIN = Math.min(F_MIN, opt.fMin);
+  }
+
+  const pref = {
+    magic:{P:8,F:16}, tire:{P:8,F:12}, lace:{P:10,F:12}, spiro:{P:8,F:14},
+    crystal:{P:10,F:12}, frost:{P:12,F:10}, pleat:{P:10,F:12}, peaks:{P:10,F:12},
+    zag:{P:10,F:10}, burst:{P:10,F:10}, petal:{P:8,F:12}, wavy:{P:8,F:12},
+    spike:{P:10,F:10}, harmony:{P:10,F:12}, irregular:{P:10,F:10}, sawtooth:{P:8,F:12},
+    fern:{P:10,F:12}, web:{P:8,F:14}, bead:{P:10,F:12}, quatrefoil:{P:8,F:14},
+    shell:{P:10,F:12}, dendrite:{P:8,F:12}, ripple:{P:10,F:12}, hook:{P:10,F:12}
+  };
+  const pv = (opt && opt.P) ? { P: opt.P, F: opt.F || 12 } : (pref[fam] || { P: 10, F: 12 });
+
+  function scoreOf(P, F){
+    if (P < P_MIN || P > P_MAX) return -Infinity;
+    if (F < F_MIN || F > F_MAX) return -Infinity;
+    const dP = Math.log(P / pv.P), dF = Math.log(F / pv.F);
+    let s = -(dP * dP) * 2.4 - (dF * dF) * 1.8;
+    // 手绘模板：瓣数与手绘源一致时整朵张角不用重新拉伸，保真度最高，给显著加分
+    if (opt && P === opt.P) s += 1.6;
+    if (P >= 8 && P <= 14) s += 0.6;
+    if (F >= 8 && F <= 18) s += 0.5;
+    if (F >= 24 && !opt) s -= 0.8;   // 手绘源本身可能就是大物量，不罚
+    return s;
+  }
+
+  const exact = [];
+  for (let P = P_MIN; P <= Math.min(P_MAX, Math.floor(N / F_MIN)); P++){
+    if (N % P !== 0) continue;
+    const F = N / P;
+    const s = scoreOf(P, F);
+    if (s > -Infinity) exact.push({ P, F, s });
+  }
+
+  const near = [];
+  if (!exact.length){
+    const tol = Math.max(6, Math.round(N * 0.08));
+    for (let P = P_MIN; P <= P_MAX; P++){
+      const F0 = Math.round(N / P);
+      for (let dF = -2; dF <= 2; dF++){
+        const F = F0 + dF;
+        if (F < F_MIN || F > F_MAX) continue;
+        const diff = Math.abs(P * F - N);
+        if (diff > tol) continue;
+        near.push({ P, F, s: scoreOf(P, F) - diff * 0.08 });
+      }
+    }
+  }
+
+  const pool = exact.length ? exact : near;
+  if (pool.length){
+    pool.sort((a, b) => b.s - a.s);
+    // 手绘模板：瓣数直接取最优（一般就是手绘源的瓣数），不再从前五里随机抽——
+    // 瓣数一变整朵就要重新张开，随机抽会让刷新结果忽而 6 瓣忽而 12 瓣，
+    // 看着就像换了一朵花。要改疏密请改每瓣格数。
+    if (opt){
+      const keep = pool.filter(x => x.P === opt.P);
+      if (keep.length) return { petals: keep[0].P, perPetal: keep[0].F };
+      // 总物量不能被源瓣数整除时：宁可把总数微调成「源瓣数 × 最接近的格数」，
+      // 也不换瓣数 —— 换瓣数等于把整朵重新张开，形状就不是那一朵了。
+      // 状态栏会写明「输入 N → 已调整到最接近的漂亮比例」。
+      const tol = Math.max(6, Math.round(N * 0.08));
+      let bestN = null;
+      for (let dF = -4; dF <= 4; dF++){
+        const F = Math.round(N / opt.P) + dF;
+        if (F < Math.max(2, F_MIN) || F > F_MAX) continue;
+        const diff = Math.abs(opt.P * F - N);
+        if (diff > tol) continue;
+        const sc = scoreOf(opt.P, F) - diff * 0.05;
+        if (!bestN || sc > bestN.s) bestN = { F: F, s: sc };
+      }
+      if (bestN) return { petals: opt.P, perPetal: bestN.F };
+      return { petals: pool[0].P, perPetal: pool[0].F };
+    }
+    const top = pool.slice(0, Math.min(5, pool.length));
+    const pick = rnd ? top[Math.floor(rnd() * top.length)] : top[0];
+    return { petals: pick.P, perPetal: pick.F };
+  }
+
+  let best = null;
+  for (let P = 6; P <= 16; P++){
+    for (let F = 4; F <= 32; F++){
+      const diff = Math.abs(P * F - N);
+      if (diff > Math.max(10, N * 0.2)) continue;
+      const s = -(Math.abs(Math.log(P / 10))) * 2 - Math.abs(Math.log(F / 12)) * 1.5 - diff * 0.1;
+      if (!best || s > best.s) best = { P, F, s };
+    }
+  }
+  if (best) return { petals: best.P, perPetal: best.F };
+  return { petals: 8, perPetal: Math.max(4, Math.round(N / 8)) };
+}
+function buildEvents(all, bpm, circle, speedMode){
+  const t = convertAnglesLogic(all);
+  let twirl = false;
+  const ev = [];
+  let currentBpmState = bpm;
+
+  for (let b = 1; b < t.length; b++){
+    const f = b;
+    let v = t[b];
+    // 修复精度问题
+    if (Math.abs(v - Math.round(v)) < 1e-6) v = Math.round(v);
+
+    let targetBpm = bpm;
+    let needTwirl = false;
+    let isHairpin = false;
+
+    if (Math.abs(v) < 0.5 || Math.abs(v - 360) < 0.5) { // 发卡弯容差放宽，杜绝 0.01 变速
+        targetBpm = 2 * bpm;
+        isHairpin = true;
+    } else if (v < 180) {
+        if (circle === 0) {
+            if (twirl) { needTwirl = true; twirl = false; }
+            targetBpm = (v / 180) * bpm;
+        } else {
+            if (!twirl) { needTwirl = true; twirl = true; }
+            targetBpm = ((360 - v) / 180) * bpm;
+        }
+    } else if (v > 180) {
+        if (circle === 0) {
+            if (!twirl) { needTwirl = true; twirl = true; }
+            targetBpm = ((360 - v) / 180) * bpm;
+        } else {
+            if (twirl) { needTwirl = true; twirl = false; }
+            targetBpm = (v / 180) * bpm;
+        }
+    } else {
+        targetBpm = bpm;
+    }
+
+    // 修复精度问题
+    targetBpm = Math.round(targetBpm * 1e6) / 1e6;
+    if (Math.abs(targetBpm - bpm) < 1e-3) targetBpm = bpm; // 消除 720.01/719.99 这类基准漂移
+    if (targetBpm <= 0) targetBpm = bpm; // 兜底回退基准 BPM，绝不再生成 0.01 变速
+
+    if (needTwirl) {
+        ev.push({ floor: f, eventType: 'Twirl' });
+    }
+
+    let needSetSpeed = false;
+    let mult = 1;
+
+    if (speedMode === 'Bpm') {
+        if (Math.abs(targetBpm - currentBpmState) > 1e-4) {
+            needSetSpeed = true;
+        }
+    } else {
+        // 倍频器模式：倍率 = 目标绝对速度 / 引擎当前真实速度。
+        // 发卡弯(180°)的目标绝对速度恒为 2×基准BPM；但“×2”这个整数倍率
+        // 仅在进入发卡弯前引擎速度恰好等于基准BPM（前一段是直线/基准段）时才成立。
+        // 若发卡弯前一段是其它角度，引擎速度并非基准，倍率必须按前面角度反算成精确值
+        // （前一段75°→约4.8，120°→3，90°→4…），不能写死为2，否则引擎实际速度=前面角度速度×2，
+        // 与目标 2×基准BPM 不符 —— 这正是“只有直线发卡弯乘2才对、其它角度出错”的根因。
+        mult = targetBpm / currentBpmState;
+        // 仅当确为“直线→发卡弯”（反算出的倍率本就≈2）时，吸附成干净整数2，杜绝1.99998/2.00003。
+        if (isHairpin && Math.abs(mult - 2) < 5e-4) {
+            mult = 2;
+        }
+        if (Math.abs(mult - 1) > 1e-4) {
+            needSetSpeed = true;
+        }
+    }
+
+    if (needSetSpeed) {
+        if (speedMode === 'Bpm') {
+            ev.push({ floor: f, eventType: 'SetSpeed', speedType: 'Bpm', beatsPerMinute: safeBpm(targetBpm), bpmMultiplier: 1, bpmBlockSize: 1, angleOffset: 0 });
+            currentBpmState = targetBpm;
+        } else {
+            const writtenMult = safeBpm(mult);
+            ev.push({ floor: f, eventType: 'SetSpeed', speedType: 'Multiplier', beatsPerMinute: bpm, bpmMultiplier: writtenMult, bpmBlockSize: 1, angleOffset: 0 });
+            // 修复倍频器累乘漂移（匀速核心）：引擎对倍频器是“累乘”，且写入谱面的是被 safeBpm 舍入到6位的倍率。
+            // 因此 currentBpmState 必须回写为“引擎真实速度”（按写入的舍入后倍率累乘），而不是理想 targetBpm。
+            // 否则理想值与引擎实际值之间的舍入误差每圈单向累乘 —— 表现为带发卡弯(180°)的谱子越往后越慢/越快。
+            // 让状态跟随真实速度后，下一帧的 mult = 目标/真实速度 会把引擎重新拉回目标，误差不再累积。
+            currentBpmState = currentBpmState * writtenMult;
+        }
+    }
+  }
+  return ev;
+}
+
+const TILE_WIDTH = 0.42;
+const OUTLINE_EXTRA = 0.10;
+const TRACK_COLOR = '#5de0b8';
+const OUTLINE_COLOR = 'rgba(0, 0, 0, 0.95)';
+const CURVE_SUBDIVISIONS = 12;
+
+function drawDividers(ctx, positions, numTiles, midspins){
+  if (numTiles < 2) return;
+  const segs = findMidspinSegments(numTiles, midspins);
+  const inMid = new Array(numTiles).fill(false);
+  for (const s of segs) for (let k = s[0]; k <= s[1]; k++) inMid[k] = true;
+  const halfTrack = TILE_WIDTH / 2 + 0.015;
+  for (let i = 0; i < numTiles; i++){
+    if (inMid[i]) continue;
+    const p1 = positions[i], p2 = positions[i + 1];
+    const dx = p2[0] - p1[0], dy = p2[1] - p1[1];
+    const len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-9) continue;
+    const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+    const nx = -dy / len, ny = dx / len;
+    ctx.beginPath();
+    ctx.moveTo(mx + nx * halfTrack, my + ny * halfTrack);
+    ctx.lineTo(mx - nx * halfTrack, my - ny * halfTrack);
+    ctx.lineWidth = 0.045;
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.stroke();
+  }
+}
+
+function drawTrackCanvas(canvas, angles, events, petalLens, styleFamily, view, markers, focus, showNums){
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 800, H = canvas.clientHeight || 400;
+  const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+  if (canvas.width !== pw || canvas.height !== ph){ canvas.width = pw; canvas.height = ph; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#0a0c14';
+  ctx.fillRect(0, 0, W, H);
+  if (!angles || !angles.length) return;
+
+  const raw = computeRawPath(angles);
+  const renderPath = buildRenderPath(raw.positions, angles.length, raw.midspins);
+
+  if (!view.fitted){
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    // focus：仅对插入的这段轨道范围（下标 [start, start+count-1]）取景，
+    // 让画面自动移动到刚插入的雪花位置；无 focus 时仍按整体取景。
+    let lo = 0, hi = renderPath.length - 1, focused = false;
+    if (focus && typeof focus.start === 'number' && renderPath.length){
+      const st = Math.max(0, Math.min(focus.start, renderPath.length - 1));
+      const ct = Math.max(1, focus.count || 1);
+      const en = Math.min(renderPath.length - 1, st + ct - 1);
+      lo = st; hi = en; focused = true;
+      for (let k = Math.max(0, st - 1); k <= en; k++){
+        const p = renderPath[k];
+        if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+      }
+    } else {
+      for (const p of renderPath){
+        if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
+        if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
+      }
+    }
+    const pad = focused ? 70 : 60;
+    const spanX = Math.max(maxX - minX, 1);
+    const spanY = Math.max(maxY - minY, 1);
+    let sc = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+    if (!isFinite(sc) || sc <= 0) sc = 40;
+    // 取景时限制最大放大倍率，保证插入点前后仍能看到衔接上下文
+    sc = focused ? Math.max(4, Math.min(sc, 90)) : Math.max(4, Math.min(sc, 400));
+    view.scale = sc;
+    view.ox = W / 2 - ((minX + maxX) / 2) * sc;
+    view.oy = H / 2 - ((minY + maxY) / 2) * sc;
+    view.fitted = true;
+  }
+
+  ctx.save();
+  ctx.translate(view.ox, view.oy);
+  ctx.scale(view.scale, view.scale);
+
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = TILE_WIDTH + OUTLINE_EXTRA;
+  ctx.strokeStyle = OUTLINE_COLOR;
+  ctx.beginPath();
+  ctx.moveTo(renderPath[0][0], renderPath[0][1]);
+  for (let i = 1; i < renderPath.length; i++) ctx.lineTo(renderPath[i][0], renderPath[i][1]);
+  ctx.stroke();
+
+  ctx.lineWidth = TILE_WIDTH;
+  ctx.strokeStyle = TRACK_COLOR;
+  ctx.beginPath();
+  ctx.moveTo(renderPath[0][0], renderPath[0][1]);
+  for (let i = 1; i < renderPath.length; i++) ctx.lineTo(renderPath[i][0], renderPath[i][1]);
+  ctx.stroke();
+
+  // ===== 发卡弯变白逻辑 =====
+  let lastA = 0;
+  for (let i = 0; i < angles.length; i++) {
+    let currA = angles[i];
+    if (currA === 999) currA = lastA;
+    if (i > 0) {
+      if (Math.abs(Math.abs(currA - lastA) - 180) < 1e-6) {
+        const p1 = raw.positions[i];
+        const p2 = raw.positions[i+1];
+        ctx.beginPath();
+        ctx.moveTo(p1[0], p1[1]);
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+    }
+    if (currA !== 999) lastA = currA;
+  }
+  ctx.strokeStyle = TRACK_COLOR; // 恢复颜色
+  // ============================
+
+  drawDividers(ctx, raw.positions, angles.length, raw.midspins);
+
+  if (markers && markers.length){
+    for (const m of markers){
+      const idx = Math.min(m.pos, raw.positions.length - 1);
+      if (idx < 0) continue;
+      const p = raw.positions[idx];
+      const r = 0.28;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], r, 0, Math.PI * 2);
+      ctx.fillStyle = m.saved ? '#f0b860' : '#a78bfa';
+      ctx.fill();
+      ctx.lineWidth = 0.04;
+      ctx.strokeStyle = '#000';
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+
+  // ===== 屏幕文字字号与「每格的像素宽度」绑定：缩放时编号跟着变大变小 =====
+  // 相邻两轨在世界坐标里恒为 1 单位，因此屏幕像素间距 = view.scale
+  const gapPx = Math.max(0.0001, view.scale);
+  const numFont = Math.min(30, Math.max(8, Math.round(gapPx * 0.34)));   // 8~30px 自适应
+
+  if (markers && markers.length){
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold ' + Math.min(34, Math.max(11, Math.round(numFont * 1.15))) + 'px sans-serif';
+    for (const m of markers){
+      const idx = Math.min(m.pos, raw.positions.length - 1);
+      if (idx < 0) continue;
+      const p = raw.positions[idx];
+      const sx = p[0] * view.scale + view.ox;
+      const sy = p[1] * view.scale + view.oy;
+      ctx.fillStyle = '#000';
+      ctx.fillText(String(m.label), sx, sy);
+    }
+  }
+
+  // ===== 显示轨道编号：与游戏编辑器 Ctrl+F 的轨道序号一致，从 0 开始 =====
+  // 字号与每格像素尺寸绑定；抽稀步长取整到「好看的数」，屏内编号是 0、10、20… 这种整齐跳号，
+  // 间距真不够（比如圆形盘绕、两圈贴在一起）时再逐个兜底跳过，保证不会出现叠字。
+  if (showNums){
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = numFont + 'px sans-serif';
+    const numTiles = angles.length;
+    const digitsMax = String(Math.max(1, numTiles - 1)).length;
+    const sep = Math.max(numFont * 1.15 + 4, numFont * 0.66 * digitsMax + numFont);
+    const NICE = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+    let niceStep = NICE[NICE.length - 1];
+    for (let k = 0; k < NICE.length; k++){ if (NICE[k] * gapPx >= sep){ niceStep = NICE[k]; break; } }
+    const drawn = [];
+    for (let i = 0; i < numTiles && i < raw.positions.length; i += niceStep){
+      const sx2 = raw.positions[i][0] * view.scale + view.ox;
+      const sy2 = raw.positions[i][1] * view.scale + view.oy;
+      if (sx2 < -24 || sx2 > W + 24 || sy2 < -24 || sy2 > H + 24) continue;
+      const label = String(i);
+      let clash = false;
+      for (let k = drawn.length - 1; k >= 0; k--){
+        const d = drawn[k], ddx = sx2 - d[0], ddy = sy2 - d[1];
+        if (ddx > sep || ddx < -sep) continue;
+        if (ddy > sep || ddy < -sep) continue;
+        if (ddx * ddx + ddy * ddy < sep * sep){ clash = true; break; }
+      }
+      if (clash) continue;
+      ctx.lineWidth = Math.max(2, numFont * 0.24);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.85)';
+      ctx.strokeText(label, sx2, sy2);
+      ctx.fillStyle = '#cdd9e5';
+      ctx.fillText(label, sx2, sy2);
+      drawn.push([sx2, sy2]);
+      if (drawn.length > 2000) drawn.splice(0, 1000);
+    }
+  }
+
+}
+
+function bindZoomDrag(canvas, view, redraw){
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const zoomAt = (sx, sy, factor) => { const ns = clamp(view.scale * factor, 0.02, 200000); // 修复：放大/缩小均近乎无限
+    if (ns === view.scale) return;
+    const af = ns / view.scale;
+    view.ox = sx - (sx - view.ox) * af; view.oy = sy - (sy - view.oy) * af;
+    view.scale = ns; redraw(); };
+  let dragging = false, lastX = 0, lastY = 0, lastDist = 0;
+  canvas.addEventListener('wheel', e => { e.preventDefault();
+    const r = canvas.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.15 : 0.87); }, { passive: false });
+  canvas.addEventListener('mousedown', e => { if(activeTab==='D' && joystickMode && joyRightDown) return; dragging = true; lastX = e.clientX; lastY = e.clientY; e.preventDefault(); });
+  window.addEventListener('mousemove', e => { if (!dragging) return;
+    view.ox += e.clientX - lastX; view.oy += e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY; redraw(); });
+  window.addEventListener('mouseup', () => dragging = false);
+  canvas.addEventListener('touchstart', e => { e.preventDefault();
+    if (e.touches.length === 1){ dragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; }
+    else if (e.touches.length === 2){ dragging = false;
+      const t1 = e.touches[0], t2 = e.touches[1];
+      lastDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY); } }, { passive: false });
+  canvas.addEventListener('touchmove', e => { e.preventDefault();
+    if (e.touches.length === 1 && dragging){ const t = e.touches[0];
+      view.ox += t.clientX - lastX; view.oy += t.clientY - lastY;
+      lastX = t.clientX; lastY = t.clientY; redraw(); }
+    else if (e.touches.length === 2 && lastDist > 0){ const t1 = e.touches[0], t2 = e.touches[1];
+      const d = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const r = canvas.getBoundingClientRect();
+      const cx = (t1.clientX + t2.clientX) / 2 - r.left, cy = (t1.clientY + t2.clientY) / 2 - r.top;
+      zoomAt(cx, cy, d / lastDist); lastDist = d; } }, { passive: false });
+  canvas.addEventListener('touchend', e => { if (e.touches.length < 2) lastDist = 0;
+    if (e.touches.length === 0) dragging = false; });
+  canvas.addEventListener('dblclick', () => { view.fitted = false; redraw(); }); }
+
+const mainView = { scale: 40, ox: 0, oy: 0, fitted: false };
+const importView = { scale: 40, ox: 0, oy: 0, fitted: false };
+const customView = { scale: 30, ox: 0, oy: 0, fitted: true };
+const state = { angles: [], firstPetal: [], events: [], petalLens: [], bpm: 100, petals: 8, perPetal: 8,
+  circle: 0, styleTxt: '', styleFamily: '', seed: '', total: 0, isB: false, straight: false, straightLead: 0, straightTail: 0, speedMode: 'Bpm' };
+const importState = { raw: null, savedSnows: [], insertedSnow: null, history: [] };
+let activeTab = 'A';
+let customEditPoints = []; // 自定义手绘角度序列
+let joystickMode = false, joyAngle = 0, joyDragging = false, joyRightDown = false; // 摇杆模式状态
+let panAnimId = null;
+
+// 动态生成 16 向圆盘
+const dialAngles = [
+  { a: 0, k: 'D', minor: false },   { a: 30, k: 'H', minor: true }, { a: 45, k: 'E', minor: false },   { a: 60, k: 'T', minor: true },
+  { a: 90, k: 'W', minor: false },  { a: 120, k: 'Y', minor: true },{ a: 135, k: 'Q', minor: false },  { a: 150, k: 'J', minor: true },
+  { a: 180, k: 'A', minor: false }, { a: 210, k: 'N', minor: true },{ a: 225, k: 'Z', minor: false },  { a: 240, k: 'V', minor: true },
+  { a: 270, k: 'S', minor: false }, { a: 300, k: 'B', minor: true },{ a: 315, k: 'C', minor: false },  { a: 330, k: 'M', minor: true }
+];
+
+function buildDialUI() {
+  const container = $('dialContainer');
+  if (!container) return;
+  const R = 105; // 半径
+  let html = `<button id="customUndoBtn" class="dial-center">撤销<br>↶</button>`;
+  dialAngles.forEach(item => {
+    const rad = item.a * Math.PI / 180;
+    const x = Math.cos(rad) * R;
+    const y = -Math.sin(rad) * R;
+    const cls = item.minor ? 'dial-btn minor' : 'dial-btn';
+    html += `<button class="${cls}" style="left: calc(50% + ${x}px); top: calc(50% + ${y}px);" data-angle="${item.a}" title="${item.a}°">${item.k}</button>`;
+  });
+  html += '<svg id="joySvg" viewBox="0 0 280 280"><line id="joyLine" x1="140" y1="140" x2="245" y2="140" stroke="#5de0b8" stroke-width="3" stroke-dasharray="6 4"/><text x="140" y="26" text-anchor="middle" fill="#8b949e" font-size="12">360 deg any angle</text></svg><div id="joyKnob"></div><div id="joyHit"></div>';
+  container.innerHTML = html;
+}
+
+// ===== 手绘记忆模式 =====
+let memorySnows = [];
+try {
+  memorySnows = JSON.parse(localStorage.getItem('adofai_memory_snows') || '[]');
+} catch(e) { memorySnows = []; }
+
+function renderMemoryList() {
+  const grid = $('memoryGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  if (memorySnows.length === 0) {
+    grid.innerHTML = '<div style="color:var(--mut);font-size:12px;padding:10px;text-align:center;width:100%;">暂无记忆。生成并导出手绘雪花后会自动存于此。</div>';
+    return;
+  }
+  // 顶部统计条
+  const bar = document.createElement('div');
+  bar.style.cssText = 'width:100%;font-size:12px;color:var(--mut);padding:2px 4px 8px;';
+  grid.appendChild(bar);
+
+  memorySnows.forEach(item => {
+    const wrap = document.createElement('div');
+    wrap.className = 'item';
+
+    const cv = document.createElement('canvas');
+    cv.width = 160; cv.height = 160;
+    cv.style.width = '100%'; cv.style.height = 'auto';
+    cv.style.cursor = 'pointer';
+    cv.title = '点击加载此雪花';
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#0a0c14'; ctx.fillRect(0, 0, 160, 160);
+    drawTrackCanvas(cv, item.angles, item.events, item.petalLens, 'custom', {scale: 1, ox: 0, oy: 0, fitted: false});
+    cv.onclick = () => loadMemory(item);
+
+    const desc = document.createElement('p');
+    desc.textContent = item.petals + '瓣 × ' + (item.total / item.petals) + '轨 | ' + (item.circle === 0 ? '内圈' : '外圈');
+
+    // 绿色勾选：加入随机雪花生成器
+    const chk = document.createElement('button');
+    chk.textContent = item.inRandom ? '✓ 已加入随机' : '＋ 加入随机生成器';
+    chk.style.cssText = 'width:100%;margin-top:4px;padding:5px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid '
+      + (item.inRandom ? '#2f9e63;background:#1d4032;color:#7ee2a8' : 'var(--line);background:transparent;color:var(--mut)');
+    chk.onclick = (e) => {
+      e.stopPropagation();
+      item.inRandom = !item.inRandom;
+      if (item.inRandom) {
+        // v4.0.0：每次勾选都重新解析一遍（旧记录里可能存着未镜像的半瓣），
+        // 以整朵 angleData 反推的第一瓣为准，保证「勾进去的」与「预览看到的」是同一朵
+        const sec = hdSectorFromRecord(item);
+        if (sec && sec.length > 1) item.firstPetal = deepClone(sec);
+        if (!(item.firstPetal && item.firstPetal.length > 1) &&
+            !(item.angles && item.angles.length > 1) &&
+            !(item.customEditPoints && item.customEditPoints.length > 1)) {
+          item.inRandom = false;
+          alert('这条记忆缺少可用的角度数据（可能是更早版本存的），无法加入随机池。请在 D 面板重新生成一次再勾选。');
+        }
+      }
+      localStorage.setItem('adofai_memory_snows', JSON.stringify(memorySnows));
+      renderMemoryList();
+      if (typeof $ === 'function' && $('style')) rebuildSubFam();
+    };
+    if (item.inRandom) wrap.style.outline = '2px solid #2f9e63';
+
+    const btnDel = document.createElement('button');
+    btnDel.className = 'danger';
+    btnDel.textContent = '删除';
+    btnDel.style.marginTop = '4px';
+    btnDel.style.width = '100%';
+    btnDel.onclick = () => {
+      memorySnows = memorySnows.filter(x => x.id !== item.id);
+      localStorage.setItem('adofai_memory_snows', JSON.stringify(memorySnows));
+      renderMemoryList();
+      if (typeof $ === 'function' && $('style')) rebuildSubFam();
+    };
+
+    wrap.appendChild(cv);
+    wrap.appendChild(desc);
+    wrap.appendChild(chk);
+    wrap.appendChild(btnDel);
+    grid.appendChild(wrap);
+  });
+
+  const rndN = memorySnows.filter(m => m.inRandom).length;
+  bar.innerHTML = '已启用 <b style="color:#7ee2a8">' + rndN + '</b> / ' + memorySnows.length
+    + ' 朵参与随机（在「风格」里选 🎨 手绘模板，即可在 A/B/C 刷新出这些手绘雪花）';
+}
+
+function saveToMemory() {
+  if (activeTab !== 'D' || !state.angles.length) return;
+  
+  const hash = state.angles.join(',');
+  if (memorySnows.some(m => m.hash === hash)) return;
+
+  const record = {
+    id: Date.now(),
+    hash: hash,
+    angles: deepClone(state.angles),
+    events: deepClone(state.events),
+    petalLens: deepClone(state.petalLens),
+    petals: state.petals,
+    firstPetal: deepClone(state.baseFirst || state.firstPetal || customEditPoints),
+    mirrorOn: !!state.mirrorOn,
+    netSpan: (typeof state.netSpan === 'number') ? state.netSpan : hdNetSpan(state.baseFirst || state.firstPetal || []),
+    straight: !!state.straight,
+    inRandom: false,
+    total: state.total,
+    circle: state.circle,
+    bpm: state.bpm,
+    customEditPoints: deepClone(customEditPoints),
+    customPetalsCount: $('customPetalsCount').value,
+    customDir: $('customDir').value,
+    customCircle: $('customCircle').value,
+    customBpm: $('customBpm').value,
+    customSpeedMode: $('customSpeedMode').value
+  };
+  
+  memorySnows.unshift(record);
+  localStorage.setItem('adofai_memory_snows', JSON.stringify(memorySnows));
+  renderMemoryList();
+}
+
+function loadMemory(item) {
+  customEditPoints = deepClone(item.customEditPoints || []);
+  if ($('autoMirror') && typeof item.mirrorOn === 'boolean') $('autoMirror').checked = item.mirrorOn;
+  $('customPetalsCount').value = item.customPetalsCount;
+  $('customDir').value = item.customDir;
+  $('customCircle').value = item.customCircle;
+  $('customBpm').value = item.customBpm;
+  if (item.customSpeedMode && $('customSpeedMode')) $('customSpeedMode').value = item.customSpeedMode;
+  
+  Object.assign(state, {
+    angles: deepClone(item.angles),
+    firstPetal: deepClone(item.firstPetal || []),
+    baseFirst: deepClone(item.firstPetal || []),
+    mirrorOn: !!item.mirrorOn,
+    netSpan: (typeof item.netSpan === 'number') ? item.netSpan : hdNetSpan(item.firstPetal || []),
+    events: deepClone(item.events),
+    petalLens: deepClone(item.petalLens),
+    petals: item.petals,
+    perPetal: item.total / item.petals,
+    total: item.total,
+    circle: item.circle,
+    bpm: item.bpm,
+    styleTxt: '自定义手绘(记忆)',
+    styleFamily: 'custom',
+    seed: 'memory'
+  });
+  
+  renderCustomEditPreview();
+  mainView.fitted = false;
+  drawTrackCanvas($('mpCanvas'), state.angles, state.events, state.petalLens, 'custom', mainView);
+  $('exportBtn').disabled = false;
+  $('copyAngles').disabled = false;
+  $('copyEvents').disabled = false;
+  $('insertBtn').disabled = !importState.raw;
+  $('exportToImport').disabled = !importState.raw;
+  
+  $('statBox').textContent = '✅ 已从记忆加载：' + item.petals + ' 瓣 × ' + (item.total/item.petals) + ' 轨 ｜ BPM ' + formatAngle(item.bpm);
+  $('mainCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+// ==============================
+
+function pushHistory(){
+  if (!importState.raw) return;
+  importState.history.push({
+    savedSnows: deepClone(importState.savedSnows),
+    insertedSnow: importState.insertedSnow ? deepClone(importState.insertedSnow) : null
+  });
+  if (importState.history.length > 50) importState.history.shift();
+}
+
+function getPetalCount(){
+  const sel = $('petals').value;
+  let p = sel === 'custom' ? parseInt($('customPetals').value, 10) : parseInt(sel, 10);
+  if (isNaN(p) || p < 2 || p > 64) throw new Error('瓣数必须在 2–64 之间');
+  return p; }
+function getCircle(){ return parseInt(document.querySelector('input[name=circle]:checked').value, 10); }
+function getDir(){ return parseInt($('dir').value, 10); }
+function getInsertTrack(){ let v = parseInt($('insertTrack').value, 10); if (isNaN(v) || v < 0) v = 0; return v; }
+function getInitAngle(){ let v = parseFloat($('initAngle').value); if (isNaN(v)) v = 0; return v; }
+function getSpeedMode(){ return (activeTab === 'D' && $('customSpeedMode')) ? $('customSpeedMode').value : $('speedMode').value; }
+function getGlobalRotOffset(){ return parseFloat($('globalRotOffset').value) || 0; }
+
+// ===== 感知级防重复引擎（v3.7.1）=====
+// 用"轮廓指纹"做去重：把第一瓣的切线角序列解缠绕->去除整体楔形斜率->按索引重采样成定长->分桶。
+// 看起来相似的雪花 -> 轮廓偏离曲线相似 -> 指纹相同/相近 -> 会被判为撞脸并重抽，逼出真正不同的形状。
+let __recentSigs = [];
+const __SIG_N = 20;     // 指纹采样点数（与每瓣轨道数 F 无关，固定长度才能跨 F 比较）
+const __SIG_BAND = 6;   // 每点分桶宽度（度）
+function __shapeSig(first){
+  if (!first || first.length < 2) return [];
+  const m = first.length - 1;
+  // 1) 解缠绕：消除 0/360 跳变，得到连续的切线角序列
+  const u = new Array(first.length); u[0] = first[0];
+  for (let i = 1; i < first.length; i++){ let d = first[i] - first[i-1];
+    while (d > 180) d -= 360; while (d < -180) d += 360; u[i] = u[i-1] + d; }
+  // 2) 按索引线性重采样到 __SIG_N 点（与 F 解耦）
+  const s = new Array(__SIG_N);
+  for (let i = 0; i < __SIG_N; i++){ const x = i * m / (__SIG_N - 1);
+    const i0 = Math.floor(x), i1 = Math.min(m, i0 + 1), fr = x - i0;
+    s[i] = u[i0] * (1 - fr) + u[i1] * fr; }
+  // 3) 去除首尾直线趋势（即楔形本身固有的整体倾斜），只留下"轮廓形状"的偏离
+  const b0 = s[0], b1 = s[__SIG_N - 1], out = new Array(__SIG_N);
+  for (let i = 0; i < __SIG_N; i++){ const lin = b0 + (b1 - b0) * i / (__SIG_N - 1);
+    out[i] = Math.round((s[i] - lin) / __SIG_BAND); }
+  return out;
+}
+function __sigDist(a, b){ if (!a || !b) return __SIG_N; let d = 0;
+  const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) if (a[i] !== b[i]) d++;
+  return d + Math.abs(a.length - b.length); }
+function __sigFresh(sig, win, minDiff){ const recent = __recentSigs.slice(-win);
+  for (let i = 0; i < recent.length; i++){ if (__sigDist(sig, recent[i]) < minDiff) return false; }
+  return true; }
+function __rememberSig(sig, win){ __recentSigs.push(sig);
+  const cap = Math.max(80, win * 4); if (__recentSigs.length > cap) __recentSigs = __recentSigs.slice(-cap); }
+function __clearSigs(){ __recentSigs = []; }
+function __antiCfg(){ try { const on = $('antiRepeat') ? $('antiRepeat').checked : true;
+  const w = $('reRepeatWin') ? (parseInt($('reRepeatWin').value,10) || 40) : 40;
+  let diff = $('reRepeatDiff') ? (parseInt($('reRepeatDiff').value,10)) : 3;
+  if (isNaN(diff)) diff = 3; if (diff < 1) diff = 1; if (diff > __SIG_N) diff = __SIG_N;
+  return { on: on, win: w, diff: diff }; } catch(e){ return { on:true, win:40, diff:3 }; } }
+
+/** 由 state 生成可复制的角度/事件文本（全局旋转变化时同步刷新） */
+function writeResult(){
+  const st = state;
+  if (!st.angles || !st.angles.length) return;
+  let out = '风格：' + (st.styleTxt || '') + '\n';
+  if (st.straight) out += '首尾直线：起点/终点各向右延伸 ' + st.straightLead + ' 格（0 度）\n';
+  out += '\n第一瓣角度（' + st.firstPetal.length + ' 个）：\n' + st.firstPetal.map(formatAngle).join(', ');
+  out += '\n\n完整 angleData（' + st.angles.length + ' 个）：\n' + st.angles.map(formatAngle).join(', ');
+  out += '\n\n事件（' + st.events.length + ' 个）：\n' + st.events.map(e => JSON.stringify(e)).join('\n');
+  $('resultBox').textContent = out;
+}
+
+/** 全局旋转实时生效：不重新随机造型，只把上一次生成的雪花整体旋转到新角度并重绘。
+ *  任何时候改这个数字都会立即生效（旧版只在生成那一刻烘焙一次，所以第二次改没反应）。*/
+function applyGlobalRot(){
+  try {
+    if (!state.baseAngles || !state.baseAngles.length) return;
+    const rot = getGlobalRotOffset();
+    let all = rot !== 0 ? state.baseAngles.map(a => norm360(a + rot)) : state.baseAngles.slice();
+    let first = rot !== 0 ? state.baseFirst.map(a => norm360(a + rot)) : state.baseFirst.slice();
+    if (state.straight) all = [0, 0, 0].concat(all).concat([0, 0, 0]);
+    const events = buildEvents(all, state.bpm, state.circle, state.speedMode);
+    state.angles = all; state.firstPetal = first; state.events = events; state.globalRot = rot;
+    const rd = $('rotReadout'); if (rd) rd.textContent = formatAngle(rot) + '°';
+    const si = $('seedInfoLine'); if (si) si.textContent = '全局旋转已实时生效：' + formatAngle(rot) + '°（造型未变，可直接导出）';
+    writeResult();
+    mainView.fitted = false;
+    drawTrackCanvas($('mpCanvas'), all, events, state.petalLens, state.styleFamily, mainView);
+  } catch (e){ /* 未生成过雪花时忽略 */ }
+}
+
+function generate(){
+  try {
+    if (activeTab === 'D') {
+      return generateCustom();
+    }
+    
+    const bpm = parseFloat($('bpm').value);
+    if (isNaN(bpm) || bpm <= 0) throw new Error('BPM 必须为正数');
+    const circle = getCircle(), dir = getDir(), speedMode = getSpeedMode();
+    let precision = parseFloat($('precision').value); if (!precision || precision <= 0) precision = 0.01;
+
+    let seed;
+    if ($('randomSeed').checked){ seed = newRandomSeed(); $('seed').value = seed; }
+    else { seed = $('seed').value.trim(); if (!seed) throw new Error('请输入种子或勾选随机种子'); }
+    const rnd = mulberry32(hashSeed(seed));
+
+    const isB = activeTab === 'B';
+    let petals, perPetal, fArr = [], total, splitNote = '';
+    let hdPick = null;   // v4.1.0：B 面板提前定好的手绘模板（作用域必须覆盖到下面的生成循环）
+    if (isB){
+      const N = parseInt($('totalTracks').value, 10);
+      if (isNaN(N) || N < 6) throw new Error('总轨道数必须 ≥ 6');
+      if (N > 4096) throw new Error('总轨道数过大（≤4096）');
+      const famB = $('style').value;
+      // v4.1.0：手绘模板 + 保真分配 → <b>先定模板、再拆物量</b>。
+      // 旧写法是先拆（用池均值猜 P/F）再随机挑模板，两者对不上号：
+      // 拆分时按「8瓣×12格」凑总数，生成时却抽到「8瓣×40格」那朵，
+      // 每瓣被硬压到 12 格 → 轮廓全塌，这就是「物量大了就对不上」的原因。
+      if (famB === 'handdrawn' && hdFidOn()){
+        const pool = getHanddrawnPool();
+        if (!pool.length) throw new Error('没有已勾选「加入随机」的手绘模板，请先在记忆模式里点绿色勾选');
+        hdPick = hdBestMatch(pool, N, rnd);
+        const sp2 = splitTotalHD(N, hdPick.src, hdPick.petals || 0);
+        petals = sp2.petals; perPetal = sp2.perPetal;
+        total = petals * perPetal;
+        for (let q = 0; q < petals; q++) fArr.push(perPetal);
+        splitNote = '总轨道 ' + total + ' = ' + petals + ' 瓣 × ' + perPetal
+          + '（输入 ' + N + (sp2.snapped ? ' → 为贴原形微调 ' + (total > N ? '+' : '') + (total - N) : '') + '）'
+          + ' ｜ 🧭 ' + sp2.note;
+      } else {
+        const sp = splitTotal(N, rnd, famB, hdSplitPref(famB, N));
+        petals = sp.petals; perPetal = sp.perPetal;
+        total = petals * perPetal;
+        for (let q = 0; q < petals; q++) fArr.push(perPetal);
+        splitNote = '总轨道 ' + total + ' = ' + petals + ' 瓣 × ' + perPetal;
+        if (total !== N) splitNote += '（输入 ' + N + ' → 已智能调整到最接近的漂亮比例）';
+        if (famB === 'handdrawn') splitNote += ' ｜ ℹ️ 未开「手绘保真分配」：瓣数与格数按通用比例挑，可能不像手绘那一朵';
+      }
+    } else {
+      petals = getPetalCount();
+      perPetal = parseInt($('perPetal').value, 10);
+      if (isNaN(perPetal) || perPetal < 1) throw new Error('每格轨道数必须 ≥ 1');
+      if (perPetal > 256) throw new Error('每格轨道数过大（≤256）');
+      if (petals * perPetal > 4096) throw new Error('总轨道数过大（≤4096）');
+      total = petals * perPetal;
+      for (let q = 0; q < petals; q++) fArr.push(perPetal);
+    }
+
+    let all, first, petalLens, style = null, styleTxt;
+    // 🎨 手绘模板 与「自定义第一瓣角度」互斥：后者的分支在风格判断之前就返回，会静默盖掉模板。
+    // v3.9.2 起直接替你取消勾选，不再出现「选了手绘模板出来的却是别的」。
+    let hdTookOverCustom = false;
+    if (!isB && $('style').value === 'handdrawn' && $('customAngleMode') && $('customAngleMode').checked){
+      $('customAngleMode').checked = false; hdTookOverCustom = true;
+    }
+    const customMode = !isB && $('customAngleMode').checked;
+    if (customMode){
+      first = parseCustomAngles($('customAngles').value, perPetal);
+      const rotation = dir * 360 / petals; all = [];
+      for (let j = 0; j < petals; j++){ const rot = j * rotation;
+        for (const a of first) all.push(norm360(a + rot)); }
+      petalLens = []; for (let j = 0; j < petals; j++) petalLens.push(perPetal);
+      styleTxt = ($('style').value === 'handdrawn')
+        ? '自定义角度 ｜ ⚠️ 已勾选「自定义第一瓣角度」，它会覆盖 🎨 手绘模板（要用手绘请先取消该勾选）'
+        : '自定义角度';
+    } else {
+      const ac = __antiCfg();
+      const sub = getSubFam();
+      if (sub !== 'rand') ac.diff = Math.min(ac.diff, 2);   // 锁定子族时造型池变小，放宽最小差异
+      if ($('style').value === 'handdrawn') ac.on = false;   // 手绘模板形状确定，同模板指纹恒定，跳过随机去重
+      let g, tries = 0;
+      const MAXT = (sub !== 'rand') ? 80 : 240;   // 锁定子族时造型池较小，少重抽几次，保持响应速度
+      while (true){
+        const useRnd = tries === 0 ? rnd : mulberry32(hashSeed(String(seed) + '#r' + tries));
+        style = hdPick ? hdStyleFromPick(hdPick)
+                       : pickStyle(useRnd, $('style').value, petals, perPetal, sub);
+        g = genAllAngles(style, petals, fArr, dir, precision);
+        if (!ac.on){ break; }
+        const sg = __shapeSig(g.first);
+        if (__sigFresh(sg, ac.win, ac.diff) || tries >= MAXT){ __rememberSig(sg, ac.win); break; }
+        tries++;
+      }
+      all = g.all; first = g.first; petalLens = g.petalLens;
+      styleTxt = styleDesc(style);
+    }
+
+    const baseAngles = all.slice(), baseFirst = first.slice();
+    const globalRot = getGlobalRotOffset();
+    if (globalRot !== 0) {
+      all = all.map(a => norm360(a + globalRot));
+      first = first.map(a => norm360(a + globalRot));
+    }
+
+    const straight = $('straightEnds').checked;
+    let sl = 0, st = 0;
+    if (straight){ all = [0, 0, 0].concat(all).concat([0, 0, 0]); sl = 3; st = 3; }
+
+    const events = buildEvents(all, bpm, circle, speedMode);
+    Object.assign(state, { angles: all, firstPetal: first, events, petalLens, bpm, petals, perPetal,
+      circle, styleTxt, styleFamily: style ? style.family : '', seed, total, isB, straight,
+      straightLead: sl, straightTail: st, speedMode,
+      baseAngles, baseFirst, globalRot, statHead: '' });
+
+    const setSpeedN = events.filter(e => e.eventType === 'SetSpeed').length;
+    let statHtml = '✅ ' + (isB ? splitNote + ' ｜ ' : '') +
+      '瓣数 ' + petals + ' ｜ 每格 ' + perPetal + ' ｜ 总轨道 ' + total +
+      (straight ? '（另加首尾 ' + (sl + st) + ' 格直线，实际 ' + all.length + ' 格）' : '') +
+      ' ｜ BPM ' + formatAngle(bpm) + ' ｜ ' + (circle === 0 ? '内圈' : '外圈') + ' ｜ ' + (speedMode === 'Bpm' ? 'BPM模式' : '倍频器模式') + '<br>' +
+      '风格：' + styleTxt + ' ｜ 旋转角 ' + formatAngle(dir * 360 / petals) + '° ｜ 全局偏移 <b id="rotReadout">' + formatAngle(globalRot) + '°</b> ｜ 种子 ' + seed + '<br>' +
+      '事件 ' + events.length + ' 个（SetSpeed ' + setSpeedN + '，Twirl ' + (events.length - setSpeedN) + '）' +
+      '<br>💡 插入时会自动对齐插入位置前轨方向，且仅在拐角处生成事件';
+    if (style && style.family === 'handdrawn'){
+      const sF = style._srcF || 0, sP = style._srcP || 0;
+      const feats = __hdFeatures(style._src);
+      const keep = Math.max(1, Math.floor(perPetal / 2));
+      const lv = perPetal >= sF ? '优（逐格一致）' : (perPetal >= sF * 0.6 ? '优'
+               : (perPetal >= sF * 0.35 ? '良' : '偏低·细节会被抹平'));
+      const spinN = (style._src || []).filter(v => Math.round(parseFloat(v)) === 999).length;
+      const srcSpan = (style._src && style._src.length >= 2) ? hdNetSpan(style._src) : 0;
+      statHtml += '<br>🎨 手绘模板还原：源 ' + (sP ? sP + '瓣×' : '') + sF + '格 → 现 '
+        + petals + '瓣×' + perPetal + '格 ｜ 还原度 ' + lv
+        + ' ｜ 轮廓起伏约 ' + feats + ' 处，当前每瓣 ' + perPetal + ' 格最多装得下 ' + keep + ' 处'
+        + (perPetal < sF && keep < feats ? '（想全保留请把每格加到 ≥ ' + (feats * 2) + '）' : '')
+        + (petals === sP ? ' ｜ 瓣数与源一致：每格数填成手绘格数时与 D 面板<b>逐格全等</b>' : '')
+        + (sP && petals !== sP ? '<br>📐 瓣数 ' + sP + ' → ' + petals + '：一瓣形状原样不动，只是旋转复制的份数与步进角变了，所以整朵会更密/更疏（想完全照抄请把瓣数填成 ' + sP + '）' : '')
+        + (style._mirrorSrc ? '<br>🪞 源为镜像补全的一瓣（左右对称）：半瓣 ' + Math.round(style._srcF / 2) + ' 轨 → 整瓣 ' + sF + ' 轨' : '')
+        + (spinN ? '<br>ℹ️ 源含 ' + spinN + ' 格中轴自旋，重采样后按方向延续处理（不再单独占格）' : '')
+        + (hdTookOverCustom ? '<br>ℹ️ 已自动取消「自定义第一瓣角度」勾选（它会覆盖手绘模板）' : '');
+    }
+    if (petals >= 24 && perPetal < 6) {
+      statHtml += '<br>⚠️ 瓣数 ' + petals + ' 建议每格 ≥ 6 轨，否则花瓣会在中心挤在一起';
+    }
+    $('statBox').innerHTML = statHtml;
+
+    writeResult();
+
+    mainView.fitted = false;
+    drawTrackCanvas($('mpCanvas'), all, events, petalLens, style ? style.family : '', mainView);
+    $('exportBtn').disabled = false;
+    $('copyAngles').disabled = false;
+    $('copyEvents').disabled = false;
+    $('insertBtn').disabled = !importState.raw;
+    $('exportToImport').disabled = !importState.raw;
+  } catch (err){ alert(err.message); } }
+
+// 手绘镜头平滑跟随（边界触发）
+function followNewPoint() {
+  if (customEditPoints.length === 0) return;
+  const canvas = $('cpCanvas');
+  if (!canvas) return;
+  
+  let previewAngles = customEditPoints.slice();
+  if ($('autoMirror') && $('autoMirror').checked) {
+    previewAngles = applyMirror(previewAngles, $('customPetalsCount').value);
+  }
+  
+  const raw = computeRawPath(previewAngles);
+  const lastPt = raw.positions[raw.positions.length - 1];
+  
+  const sx = lastPt[0] * customView.scale + customView.ox;
+  const sy = lastPt[1] * customView.scale + customView.oy;
+  
+  const W = canvas.clientWidth || 300;
+  const H = canvas.clientHeight || 250;
+  const margin = 60;
+
+  let targetOx = customView.ox;
+  let targetOy = customView.oy;
+  let needsMove = false;
+
+  if (sx < margin) { targetOx += (margin - sx); needsMove = true; }
+  else if (sx > W - margin) { targetOx -= (sx - (W - margin)); needsMove = true; }
+
+  if (sy < margin) { targetOy += (margin - sy); needsMove = true; }
+  else if (sy > H - margin) { targetOy -= (sy - (H - margin)); needsMove = true; }
+
+  if (needsMove) {
+    if (panAnimId) cancelAnimationFrame(panAnimId);
+    const step = () => {
+      customView.ox += (targetOx - customView.ox) * 0.2;
+      customView.oy += (targetOy - customView.oy) * 0.2;
+      drawTrackCanvas(canvas, previewAngles, [], null, 'custom', customView);
+      if (Math.abs(targetOx - customView.ox) > 0.5 || Math.abs(targetOy - customView.oy) > 0.5) {
+        panAnimId = requestAnimationFrame(step);
+      }
+    };
+    step();
+  }
+}
+
+// 自定义手绘渲染预览
+function renderCustomEditPreview() {
+  const canvas = $('cpCanvas');
+  if (!canvas) return;
+  if (customEditPoints.length === 0) {
+    customView.scale = 30;
+    customView.ox = (canvas.clientWidth || 300) / 2;
+    customView.oy = (canvas.clientHeight || 250) / 2;
+    customView.fitted = true;
+    
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = (canvas.clientWidth || 300) * dpr;
+    canvas.height = (canvas.clientHeight || 250) * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0a0c14';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.fillStyle = '#8b949e';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(joystickMode ? '在左下角摇杆上拖动选角度，空格/右下放置键确认' : '请在下方点击轮盘开始画', canvas.clientWidth / 2, canvas.clientHeight / 2);
+    if (joystickMode) renderJoystickGhost();
+    return;
+  }
+  
+  let previewAngles = customEditPoints.slice();
+  if ($('autoMirror') && $('autoMirror').checked) {
+    previewAngles = applyMirror(previewAngles, $('customPetalsCount').value);
+  }
+  
+  drawTrackCanvas(canvas, previewAngles, [], null, 'custom', customView);
+  if (joystickMode) renderJoystickGhost();
+}
+
+// 生成完整自定义雪花
+function generateCustom() {
+  try {
+    if (customEditPoints.length === 0) throw new Error('请先通过轮盘画出轨迹');
+    
+    const petals = parseInt($('customPetalsCount').value, 10);
+    if (isNaN(petals) || petals < 2 || petals > 64) throw new Error('瓣数必须在 2–64 之间');
+
+    let baseAngles = customEditPoints.slice();
+
+    if ($('autoMirror') && $('autoMirror').checked) {
+      baseAngles = applyMirror(baseAngles, petals);
+    }
+    
+    const dir = parseInt($('customDir').value, 10);
+    const circle = parseInt($('customCircle').value, 10);
+    const bpm = parseFloat($('customBpm').value);
+    if (isNaN(bpm) || bpm <= 0) throw new Error('BPM 必须为正数');
+    
+    const speedMode = getSpeedMode();
+    const precision = parseFloat($('precision').value) || 0.01;
+
+    let all = [];
+    const rot = dir * 360 / petals;
+    const quant = x => norm360(Math.round(x / precision) * precision);
+    
+    for (let j = 0; j < petals; j++) {
+      for (const a of baseAngles) {
+        all.push(norm360(quant(a) + j * rot));
+      }
+    }
+
+    const preRotAngles = all.slice();
+    const globalRot = getGlobalRotOffset();
+    if (globalRot !== 0) {
+      all = all.map(a => norm360(a + globalRot));
+    }
+    
+    const straight = $('straightEnds').checked;
+    let sl = 0, st = 0;
+    if (straight) { all = [0, 0, 0].concat(all).concat([0, 0, 0]); sl = 3; st = 3; }
+
+    const events = buildEvents(all, bpm, circle, speedMode);
+    const petalLens = new Array(petals).fill(baseAngles.length);
+    
+    Object.assign(state, { angles: all, firstPetal: baseAngles, events, petalLens, bpm, petals, perPetal: baseAngles.length,
+      circle, styleTxt: '自定义手绘', styleFamily: 'custom', seed: 'custom', total: petals * baseAngles.length, isB: false, straight,
+      straightLead: sl, straightTail: st, speedMode, baseAngles: preRotAngles, baseFirst: baseAngles.slice(), globalRot,
+      mirrorOn: !!($('autoMirror') && $('autoMirror').checked), netSpan: hdNetSpan(baseAngles) });
+
+    const setSpeedN = events.filter(e => e.eventType === 'SetSpeed').length;
+    let statHtml = '✅ 自定义手绘 ｜ ' +
+      '瓣数 ' + petals + ' ｜ 完整一瓣 ' + baseAngles.length + ' 轨 ｜ 总轨道 ' + all.length +
+      (straight ? '（另加 ' + (sl + st) + ' 格）' : '') +
+      ' ｜ BPM ' + formatAngle(bpm) + ' ｜ ' + (circle === 0 ? '内圈' : '外圈') + ' ｜ ' + (speedMode === 'Bpm' ? 'BPM模式' : '倍频器模式') + '<br>' +
+      '事件 ' + events.length + ' 个（SetSpeed ' + setSpeedN + '，Twirl ' + (events.length - setSpeedN) + '）' +
+      '<br>💡 插入时会自动对齐插入位置前轨方向';
+    const span = hdNetSpan(baseAngles);
+    if ($('autoMirror') && $('autoMirror').checked) {
+      statHtml += '<br>🪞 镜像已按「左右对称」补全：你画的 ' + customEditPoints.length +
+        ' 轨是半瓣 → 完整一瓣 ' + baseAngles.length + ' 轨（镜像那一半<b>已计入整瓣与整朵物量</b>：' +
+        petals + ' 瓣 × ' + baseAngles.length + ' = ' + all.length + ' 轨）｜ 对称轴过这一瓣的终点' +
+        ' ｜ 一瓣净转角 ' + formatAngle(span) + '°（左右对称的瓣本就接近 0°，整朵靠每隔 ' +
+        formatAngle(360 / petals) + '° 旋转复制自动闭合，属正常）';
+    } else {
+      statHtml += '<br>🖊 未开镜像：你画的 ' + baseAngles.length + ' 轨就是完整一瓣（' + petals +
+        ' × ' + baseAngles.length + ' = ' + all.length + ' 轨），这朵不会左右对称。想对称就勾上「开启自动镜像」，只画一半即可';
+    }
+    $('statBox').innerHTML = statHtml;
+
+    writeResult();
+
+    mainView.fitted = false;
+    drawTrackCanvas($('mpCanvas'), all, events, petalLens, 'custom', mainView);
+    $('exportBtn').disabled = false;
+    $('copyAngles').disabled = false;
+    $('copyEvents').disabled = false;
+    $('insertBtn').disabled = !importState.raw;
+    $('exportToImport').disabled = !importState.raw;
+    
+    $('mainCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (err){ alert(err.message); }
+}
+
+function generateBatch(){
+  try {
+    const total = parseInt($('cTotal').value, 10);
+    const count = parseInt($('cCount').value, 10);
+    const bpm = parseFloat($('bpm').value);
+    const speedMode = getSpeedMode();
+    if (isNaN(total) || total < 6 || total > 4096) throw new Error('总轨道数需在 6–4096');
+    if (isNaN(count) || count < 1 || count > 24) throw new Error('预览数量需在 1–24');
+    if (isNaN(bpm) || bpm <= 0) throw new Error('BPM 必须为正数');
+    const grid = $('cGrid'); grid.innerHTML = '';
+    const straight = $('straightEnds').checked;
+    const forcedStyle = $('style').value;
+    const sub = getSubFam();
+    const bac2 = __antiCfg(); if (sub !== 'rand') bac2.diff = Math.min(bac2.diff, 2);
+    if (forcedStyle === 'handdrawn') bac2.on = false;
+    const hdBatchPref = hdSplitPref(forcedStyle, total);
+    const hdPool = (forcedStyle === 'handdrawn') ? getHanddrawnPool() : [];   // v4.1.0
+    const globalRot = getGlobalRotOffset();
+
+    for (let idx = 0; idx < count; idx++){
+      const seed = 'snow_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1e9);
+      const rnd = mulberry32(hashSeed(seed));
+      const fam = (forcedStyle === 'auto') ? STYLE_LIST[Math.floor(rnd() * STYLE_LIST.length)] : forcedStyle;
+      // v4.1.0：批量也按「这一张实际用的那朵」分配物量（逐张匹配，不再用池均值）
+      let hdPickB = null, sp;
+      if (fam === 'handdrawn' && hdFidOn() && hdPool.length){
+        hdPickB = hdBestMatch(hdPool, total, rnd);
+        sp = splitTotalHD(total, hdPickB.src, hdPickB.petals || 0);
+      } else sp = splitTotal(total, rnd, fam, hdBatchPref);
+      const petals = sp.petals, perPetal = sp.perPetal;
+      const fArr = new Array(petals).fill(perPetal);
+      const bac = bac2; let style, g, btries = 0; const BMAX = (sub !== 'rand') ? 80 : 240;
+      while (true){
+        const useRnd = btries === 0 ? rnd : mulberry32(hashSeed(seed + '#r' + btries));
+        style = hdPickB ? hdStyleFromPick(hdPickB)
+                        : pickStyle(useRnd, fam, petals, perPetal, sub);
+        g = genAllAngles(style, petals, fArr, 1, 0.01);
+        if (!bac.on){ break; }
+        const sg = __shapeSig(g.first);
+        if (__sigFresh(sg, bac.win, bac.diff) || btries >= BMAX){ __rememberSig(sg, bac.win); break; }
+        btries++;
+      }
+      let angles = g.all;
+      if (globalRot !== 0) angles = angles.map(a => norm360(a + globalRot));
+      if (straight) angles = [0, 0, 0].concat(angles).concat([0, 0, 0]);
+      const events = buildEvents(angles, bpm, 0, speedMode);
+
+      const wrap = document.createElement('div'); wrap.className = 'item';
+      const cv = document.createElement('canvas'); cv.width = 240; cv.height = 240;
+      cv.style.width = '100%'; cv.style.height = 'auto';
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0a0c14'; ctx.fillRect(0, 0, 240, 240);
+      drawTrackCanvas(cv, angles, events, g.petalLens, fam, { scale: 1, ox: 0, oy: 0, fitted: false });
+      const desc = document.createElement('p');
+      desc.textContent = styleDesc(style) + ' · ' + petals + '瓣×' + perPetal + '轨'
+        + (hdPickB ? '（源 ' + (hdPickB.petals || '?') + '瓣×' + hdPickB.src.length + '格'
+                 + (sp.swapped ? '，物量不足已改瓣数' : (perPetal === hdPickB.src.length ? '，逐格全等' : '')) + '）' : '');
+      const btns = document.createElement('div'); btns.className = 'btns';
+      const bExp = document.createElement('button'); bExp.className = 'primary'; bExp.textContent = '导出';
+      bExp.onclick = () => exportSnowflakeAsFile({ angles, events, petals, total: petals * perPetal, bpm, seed, straight });
+      const bIns = document.createElement('button'); bIns.className = 'insert'; bIns.textContent = '插入雪花';
+      bIns.onclick = () => insertSnowToPreview({ angles, events, seed });
+      const bGold = document.createElement('button'); bGold.className = 'gold'; bGold.textContent = '导出到谱面';
+      bGold.onclick = () => exportToImport({ angles, events, seed });
+      btns.appendChild(bExp); btns.appendChild(bIns); btns.appendChild(bGold);
+      wrap.appendChild(cv); wrap.appendChild(desc); wrap.appendChild(btns);
+      grid.appendChild(wrap);
+    }
+    $('statBox').textContent = '已生成 ' + count + ' 张批量预览（目标总轨道 ' + total + '，BPM ' + bpm + '，' + (speedMode === 'Bpm' ? 'BPM模式' : '倍频器模式') + '）';
+  } catch (err){ alert(err.message); } }
+
+function buildMergedLevel(){
+  if (!importState.raw) return null;
+  const level = deepClone(importState.raw);
+  if (!level.angleData) level.angleData = [];
+
+  const allSnows = importState.savedSnows.map(s => ({ ...s, isSaved: true }));
+  if (importState.insertedSnow){
+    allSnows.push({ ...importState.insertedSnow, isSaved: false });
+  }
+  allSnows.sort((a, b) => {
+    if (a.insertTrack !== b.insertTrack) return a.insertTrack - b.insertTrack;
+    return (a.isSaved ? 0 : 1) - (b.isSaved ? 0 : 1);
+  });
+
+  let angleData = level.angleData.slice();
+  let totalInsertedOffset = 0;
+  const markers = [];
+
+  for (const snow of allSnows){
+    const origInsertPos = Math.min(snow.insertTrack, level.angleData.length);
+    const actualInsertPos = origInsertPos + totalInsertedOffset;
+
+    const prevAngle = actualInsertPos > 0 ? angleData[actualInsertPos - 1] : 0;
+
+    const firstAngle = (snow.angles && snow.angles.length) ? snow.angles[0] : 0;
+    const userOffset = snow.initAngle || 0;
+    const rotateBy = (prevAngle - firstAngle) + userOffset;
+
+    const offsetAngles = snow.angles.map(a => norm360(a + rotateBy));
+
+    angleData = angleData.slice(0, actualInsertPos).concat(offsetAngles).concat(angleData.slice(actualInsertPos));
+    totalInsertedOffset += offsetAngles.length;
+
+    markers.push({ pos: actualInsertPos, label: snow.insertTrack, saved: snow.isSaved });
+  }
+
+  const snowInfos = allSnows.map((s, i) => {
+    const before = allSnows.slice(0, i).reduce((sum, x) => sum + x.angles.length, 0);
+    const origInsertPos = Math.min(s.insertTrack, level.angleData.length);
+    return { origInsertPos, snowCount: s.angles.length, actualInsertPos: origInsertPos + before, events: s.events || [] };
+  });
+
+  const finalActions = [];
+  if (level.actions){
+    for (const ev of level.actions){
+      const ne = deepClone(ev);
+      if (typeof ne.floor === 'number'){
+        let shift = 0;
+        for (const info of snowInfos) if (ne.floor > info.origInsertPos) shift += info.snowCount;
+        ne.floor += shift;
+      }
+      if (typeof ne.startTile === 'number'){
+        let shift = 0;
+        for (const info of snowInfos) if (ne.startTile > info.origInsertPos) shift += info.snowCount;
+        ne.startTile += shift;
+      }
+      if (typeof ne.endTile === 'number'){
+        let shift = 0;
+        for (const info of snowInfos) if (ne.endTile > info.origInsertPos) shift += info.snowCount;
+        ne.endTile += shift;
+      }
+      finalActions.push(ne);
+    }
+  }
+  for (const info of snowInfos){
+    for (const ev of info.events){
+      const ne = deepClone(ev);
+      ne.floor = (ev.floor || 1) + info.actualInsertPos;
+      finalActions.push(ne);
+    }
+  }
+
+  level.angleData = angleData;
+  level.actions = finalActions;
+
+  return { level, markers, snowCount: totalInsertedOffset };
+}
+
+function insertSnowToPreview(snow){
+  saveToMemory(); // 拦截保存
+  if (!importState.raw){ alert('请先导入谱面文件'); return; }
+  if (!snow || !snow.angles || !snow.angles.length){ alert('没有雪花数据'); return; }
+  pushHistory();
+  importState.insertedSnow = {
+    angles: deepClone(snow.angles),
+    events: deepClone(snow.events || []),
+    seed: snow.seed || '',
+    insertTrack: getInsertTrack(),
+    initAngle: getInitAngle()
+  };
+  $('insertHint').style.display = 'block';
+  $('importPreviewCard').classList.remove('hidden');
+  importView.fitted = false;
+  refreshImportPreview({ track: importState.insertedSnow.insertTrack, count: importState.insertedSnow.angles.length, draft: true });
+  $('importPreviewCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const sn = importState.insertedSnow;
+  const merged = buildMergedLevel();
+  let angleMsg = '';
+  if (merged && sn.insertTrack > 0 && importState.raw.angleData && sn.insertTrack <= importState.raw.angleData.length){
+    const prev = importState.raw.angleData[sn.insertTrack - 1];
+    angleMsg = ' ｜ 前轨朝向 ' + formatAngle(prev) + '°（已自动对齐）';
+  }
+  $('fileInfo').textContent = '📝 草稿雪花：第 ' + sn.insertTrack + ' 轨后 · 共 ' + sn.angles.length + ' 段' + angleMsg;
+  $('fileInfo').style.color = '#a78bfa';
+}
+
+function saveDraft(){
+  if (!importState.insertedSnow){
+    alert('没有待保存的雪花，请先点「插入雪花」');
+    return;
+  }
+  pushHistory();
+  const draft = importState.insertedSnow;
+  const existingIdx = importState.savedSnows.findIndex(s => s.insertTrack === draft.insertTrack);
+  if (existingIdx >= 0) importState.savedSnows[existingIdx] = deepClone(draft);
+  else importState.savedSnows.push(deepClone(draft));
+  importState.savedSnows.sort((a, b) => a.insertTrack - b.insertTrack);
+  importState.insertedSnow = null;
+  importView.fitted = false;
+  refreshImportPreview({ track: draft.insertTrack, count: draft.angles.length, draft: false });
+  $('fileInfo').textContent = '✅ 雪花已保存（第 ' + draft.insertTrack + ' 轨后）。可继续输入新位置插入下一朵雪花。';
+  $('fileInfo').style.color = '#2ea043';
+}
+
+function undoStep(){
+  if (!importState.history.length){ alert('已无可撤销的步骤'); return; }
+  const prev = importState.history.pop();
+  importState.savedSnows = prev.savedSnows;
+  importState.insertedSnow = prev.insertedSnow;
+  importView.fitted = false;
+  refreshImportPreview();
+  $('fileInfo').textContent = '↶ 已撤销上一步。剩余可撤销 ' + importState.history.length + ' 步';
+  $('fileInfo').style.color = '';
+}
+
+function updateSavedList(){
+  const el = $('savedList');
+  if (!importState.raw){ el.textContent = '暂无已保存的雪花'; return; }
+  const items = importState.savedSnows;
+  if (!items.length && !importState.insertedSnow){ el.textContent = '暂无已保存的雪花'; return; }
+  let html = '';
+  items.forEach((s, i) => {
+    let prevA = 0;
+    if (s.insertTrack > 0 && importState.raw.angleData && s.insertTrack <= importState.raw.angleData.length){
+      prevA = importState.raw.angleData[s.insertTrack - 1];
+    }
+    html += '<div class="saved-item"><span class="tag">已保存 ' + (i + 1) + '</span><span class="info">第 ' + s.insertTrack + ' 轨后 · ' + s.angles.length + ' 段 · 前轨 ' + formatAngle(prevA) + '° · 种子 ' + (s.seed || '-') + '</span><button class="danger" data-idx="' + i + '">删除</button></div>';
+  });
+  if (importState.insertedSnow){
+    const d = importState.insertedSnow;
+    let prevA = 0;
+    if (d.insertTrack > 0 && importState.raw.angleData && d.insertTrack <= importState.raw.angleData.length){
+      prevA = importState.raw.angleData[d.insertTrack - 1];
+    }
+    html += '<div class="saved-item"><span class="tag" style="background:#a78bfa;color:#fff;">草稿</span><span class="info">第 ' + d.insertTrack + ' 轨后 · ' + d.angles.length + ' 段 · 前轨 ' + formatAngle(prevA) + '°（未保存）</span></div>';
+  }
+  el.innerHTML = html;
+  el.querySelectorAll('button[data-idx]').forEach(btn => {
+    btn.onclick = () => {
+      const idx = parseInt(btn.getAttribute('data-idx'), 10);
+      if (isNaN(idx) || idx < 0 || idx >= importState.savedSnows.length) return;
+      pushHistory();
+      importState.savedSnows.splice(idx, 1);
+      importView.fitted = false;
+      refreshImportPreview();
+    };
+  });
+}
+
+function refreshImportPreview(centerOnTrack){
+  if (!importState.raw) return;
+  const merged = buildMergedLevel();
+  if (!merged) return;
+  // centerOnTrack: {track, count, draft} —— 定位到刚插入/保存的那段雪花
+  let focus = null;
+  if (centerOnTrack && typeof centerOnTrack.track === 'number'){
+    const wantSaved = !centerOnTrack.draft;
+    const mk = merged.markers.find(x => x.label === centerOnTrack.track && !!x.saved === wantSaved)
+            || merged.markers.find(x => x.label === centerOnTrack.track);
+    if (mk) focus = { start: mk.pos, count: Math.max(1, centerOnTrack.count || 1) };
+  }
+  drawTrackCanvas($('ipCanvas'), merged.level.angleData, [], null, '', importView, merged.markers, focus, ($('ipShowNums') && $('ipShowNums').checked));
+  updateSavedList();
+  const savedN = importState.savedSnows.length;
+  const draftN = importState.insertedSnow ? 1 : 0;
+  $('previewStatus').textContent = '（已保存 ' + savedN + ' 朵 · 草稿 ' + draftN + ' 朵 · 总轨道 ' + merged.level.angleData.length + '）';
+  const draftInfo = $('draftInfo');
+  if (importState.insertedSnow){
+    const d = importState.insertedSnow;
+    draftInfo.textContent = '当前草稿：第 ' + d.insertTrack + ' 轨后 · ' + d.angles.length + ' 段';
+    draftInfo.style.color = '#a78bfa';
+  } else {
+    draftInfo.textContent = '当前草稿：无';
+    draftInfo.style.color = '';
+  }
+}
+
+function exportSnowflakeAsFile(d){
+  const level = deepClone(BASE_LEVEL);
+  level.angleData = d.angles.map(a => Math.round(a * 1e6) / 1e6);
+  level.settings.bpm = d.bpm;
+  level.settings.artist = '随机雪花生成器';
+  level.settings.song = '随机雪花 ' + d.petals + ' 瓣 × ' + d.total + ' 轨';
+  level.settings.author = '随机雪花生成器';
+  level.settings.levelDesc = '随机雪花 · BPM ' + formatAngle(d.bpm) + ' · 种子 ' + d.seed;
+  level.actions = d.events;
+  const fname = 'snowflake_' + d.seed + '.adofai';
+  downloadJSON(level, fname); }
+  function exportMain(){
+  saveToMemory(); 
+  if (!state.angles.length) return;
+
+  // ===== 修复：导出前强制同步当前面板参数并重算事件 =====
+  if (activeTab === 'D') {
+    const bpm = parseFloat($('customBpm').value) || 100;
+    const circle = parseInt($('customCircle').value, 10);
+    const speedMode = $('customSpeedMode').value;
+    state.bpm = bpm;
+    state.speedMode = speedMode;
+    state.events = buildEvents(state.angles, bpm, circle, speedMode);
+  } else {
+    const bpm = parseFloat($('bpm').value) || 100;
+    const circle = getCircle();
+    const speedMode = $('speedMode').value;
+    state.bpm = bpm;
+    state.speedMode = speedMode;
+    state.events = buildEvents(state.angles, bpm, circle, speedMode);
+  }
+  // =======================================================
+
+  const fname = state.isB ? ('snowflake_total' + state.total + '_' + state.seed + '.adofai')
+    : ('snowflake_' + state.petals + 'p_' + state.perPetal + 't_' + state.seed + '.adofai');
+  const level = deepClone(BASE_LEVEL);
+  level.angleData = state.angles.map(a => Math.round(a * 1e6) / 1e6);
+  level.settings.bpm = state.bpm;
+  level.settings.artist = '随机雪花生成器';
+  level.settings.song = '随机雪花 · ' + state.petals + ' 瓣 × ' + state.total + ' 轨';
+  level.settings.author = '随机雪花生成器';
+  level.settings.levelDesc = '随机雪花 · BPM ' + formatAngle(state.bpm) + ' · 种子 ' + state.seed;
+  level.actions = state.events;
+  downloadJSON(level, fname); }
+
+function downloadJSON(obj, filename){
+  const pathInput = $('downloadPathInput');
+  const pathCard = $('downloadPathCard');
+  if (pathInput && pathCard){
+    pathInput.value = ANDROID_DOWNLOAD_ROOT + filename;
+    pathCard.style.display = 'block';
+  }
+  const blob = new Blob([JSON.stringify(obj, null, '\t')], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  a.click(); URL.revokeObjectURL(a.href);
+}
+
+function exportToImport(snow){
+  saveToMemory(); 
+  if (!importState.raw){ alert('请先导入谱面文件'); return; }
+  let merged;
+  if (snow){
+    const backupSaved = deepClone(importState.savedSnows);
+    const backupDraft = importState.insertedSnow;
+    importState.insertedSnow = {
+      angles: deepClone(snow.angles),
+      events: deepClone(snow.events || []),
+      seed: snow.seed || '',
+      insertTrack: getInsertTrack(),
+      initAngle: getInitAngle()
+    };
+    merged = buildMergedLevel();
+    importState.savedSnows = backupSaved;
+    importState.insertedSnow = backupDraft;
+  } else {
+    if (!importState.savedSnows.length && !importState.insertedSnow){
+      alert('还没有任何雪花（已保存或草稿），请先插入雪花再导出');
+      return;
+    }
+    merged = buildMergedLevel();
+  }
+  if (!merged) return;
+  const fname = 'snowflake_imported_' + Date.now() + '.adofai';
+  downloadJSON(merged.level, fname);
+  $('statBox').textContent = '已导出：' + fname + ' ｜ 共 ' + importState.savedSnows.length + ' 朵已保存 + ' + (importState.insertedSnow ? 1 : 0) + ' 朵草稿 · 雪花总段数 ' + merged.snowCount;
+}
+
+function setupImportPreviewBinding(){
+  bindZoomDrag($('ipCanvas'), importView, refreshImportPreview);
+  $('ipZoomIn').onclick = () => { importView.scale = Math.min(10000, importView.scale * 1.25); refreshImportPreview(); };
+  $('ipZoomOut').onclick = () => { importView.scale = Math.max(0.02, importView.scale * 0.8); refreshImportPreview(); };
+  $('ipZoomReset').onclick = () => { importView.fitted = false; refreshImportPreview(); };
+  $('ipShowNums').addEventListener('change', refreshImportPreview);
+}
+
+function setupMainPreviewBinding(){
+  const redraw = () => drawTrackCanvas($('mpCanvas'), state.angles, state.events, state.petalLens, state.styleFamily, mainView);
+  bindZoomDrag($('mpCanvas'), mainView, redraw);
+  $('mpZoomIn').onclick = () => { mainView.scale = Math.min(10000, mainView.scale * 1.25); redraw(); };
+  $('mpZoomOut').onclick = () => { mainView.scale = Math.max(0.02, mainView.scale * 0.8); redraw(); };
+  $('mpZoomReset').onclick = () => { mainView.fitted = false; redraw(); };
+}
+
+// ===== 摇杆模式（360° 任意角） =====
+const JOY_R = 105, JOY_C = 140;
+function joyUpdateVisual(){
+  const rad = joyAngle * Math.PI / 180;
+  const ln = $('joyLine');
+  if (ln){ ln.setAttribute('x2', JOY_C + Math.cos(rad)*JOY_R); ln.setAttribute('y2', JOY_C - Math.sin(rad)*JOY_R); }
+  const knob = $('joyKnob');
+  if (knob){ knob.style.left = (JOY_C + Math.cos(rad)*JOY_R) + 'px'; knob.style.top = (JOY_C - Math.sin(rad)*JOY_R) + 'px'; }
+  const inp = $('joyAngleInput');
+  if (inp && document.activeElement !== inp){ inp.value = (Math.round(joyAngle*10)/10); }
+}
+function joyAngleFromEvent(ev){
+  const box = $('dialContainer').getBoundingClientRect();
+  const cx = box.left + box.width/2, cy = box.top + box.height/2;
+  let deg = Math.atan2(-(ev.clientY - cy), (ev.clientX - cx)) * 180 / Math.PI;
+  if (deg < 0) deg += 360;
+  return deg;
+}
+function renderJoystickGhost(){
+  const canvas = $('cpCanvas'); if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  let previewAngles = customEditPoints.slice();
+  if ($('autoMirror') && $('autoMirror').checked){ previewAngles = applyMirror(previewAngles, $('customPetalsCount').value); }
+  const raw = computeRawPath(previewAngles);
+  const start = raw.positions[raw.positions.length-1];
+  const rad = joyAngle*Math.PI/180;
+  const ex = start[0] + Math.cos(rad), ey = start[1] - Math.sin(rad);
+  const sx = start[0]*customView.scale + customView.ox, sy = start[1]*customView.scale + customView.oy;
+  const tx = ex*customView.scale + customView.ox, ty = ey*customView.scale + customView.oy;
+  ctx.save();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.strokeStyle = '#ffb454'; ctx.lineWidth = 3; ctx.setLineDash([7,5]);
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(tx,ty); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ffb454'; ctx.beginPath(); ctx.arc(tx,ty,5,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(sx,sy,3,0,Math.PI*2); ctx.fill();
+  ctx.font='bold 15px sans-serif'; ctx.textAlign='left'; ctx.fillStyle='#ffb454';
+  ctx.fillText((Math.round(joyAngle*10)/10)+'°', sx+10, sy-10);
+  ctx.restore();
+}
+function placeJoystickTrack(){
+  if (!joystickMode) return;
+  customEditPoints.push(norm360(joyAngle));
+  renderCustomEditPreview();
+  followNewPoint();
+}
+const FJ_R = 30;
+function floatUpdateKnob(){
+  const k = (typeof $==='function') ? $('floatKnob') : document.getElementById('floatKnob');
+  const d = (typeof $==='function') ? $('floatDeg') : document.getElementById('floatDeg');
+  const rad = joyAngle * Math.PI / 180;
+  if (k) k.style.transform = 'translate(' + (Math.cos(rad)*FJ_R) + 'px,' + (-Math.sin(rad)*FJ_R) + 'px)';
+  if (d) d.textContent = (Math.round(joyAngle*10)/10) + '°';
+  const inp = (typeof $==='function') ? $('joyAngleInput') : document.getElementById('joyAngleInput');
+  if (inp && document.activeElement !== inp){ inp.value = (Math.round(joyAngle*10)/10); }
+}
+function setJoyAngle(deg){
+  joyAngle = ((deg % 360) + 360) % 360;
+  joyUpdateVisual();
+  floatUpdateKnob();
+  renderCustomEditPreview();
+}
+function setJoystickMode(on){
+  joystickMode = !!on;
+  // 旧的大圆盘在摇杆模式下整块隐藏（避免高度塌陷/遮挡视线）
+  $('dialContainer').classList.toggle('joystick', joystickMode);
+  $('dialContainer').style.display = joystickMode ? 'none' : '';
+  $('joyControls').classList.toggle('on', joystickMode);
+  // 悬浮三件套：左下角摇杆 + 右下角放置/撤销
+  $('floatJoy').classList.toggle('on', joystickMode);
+  $('floatPlace').classList.toggle('on', joystickMode);
+  $('floatUndo').classList.toggle('on', joystickMode);
+  // 进入摇杆模式默认显示摇杆；之后谁先动就按谁的规则走（跟随最近一次输入：鼠标/触摸）
+  joyUsingTouch = false;
+  joyMouseOverPreview = false;
+  joyApplyAutoHide();
+  $('joyTip').style.display = joystickMode ? 'block' : 'none';
+  const shiftLabel = $('showShiftAngles').parentNode;
+  if (shiftLabel) shiftLabel.style.display = joystickMode ? 'none' : '';
+  $('joystickToggle').textContent = joystickMode ? '🎯 退出摇杆模式（恢复按键）' : '🕹️ 开启摇杆模式（360° 任意角）';
+  joyUpdateVisual();
+  floatUpdateKnob();
+  renderCustomEditPreview();
+}
+
+// ===== 悬浮摇杆自动显隐：跟随最近一次输入（鼠标进画布隐藏、手指触摸显示），手机接键鼠等同电脑 =====
+let joyUsingTouch = false;       // 一旦识别到手指触摸，本会话按触屏处理，摇杆常显
+let joyMouseOverPreview = false; // 鼠标当前是否位于预览图区域
+function joyIsMouseCapable(){
+  try { return !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches); }
+  catch(e){ return false; }
+}
+function joyApplyAutoHide(){
+  const trio = [$('floatJoy'), $('floatPlace'), $('floatUndo')];
+  // 仅「摇杆模式 + 电脑（有鼠标且未识别为触屏）+ 鼠标在预览图上」时才隐藏
+  // 不再判设备类型，只看「摇杆模式 + 最近一次输入不是触摸 + 鼠标正停在预览图上」
+  const hide = joystickMode && !joyUsingTouch && joyMouseOverPreview;
+  trio.forEach(el => { if (el) el.classList.toggle('joy-hide', hide); });
+}
+
+function setupCustomTab(){
+  // 绑定轮盘按钮
+  document.querySelectorAll('#dialContainer .dial-btn').forEach(btn => {
+    btn.onclick = () => {
+      const angle = parseFloat(btn.dataset.angle);
+      customEditPoints.push(angle);
+      renderCustomEditPreview();
+      followNewPoint(); // 触发边缘跟随
+    };
+  });
+
+  // 撤销按钮
+  $('customUndoBtn').onclick = () => {
+    if (customEditPoints.length > 0) {
+      customEditPoints.pop();
+      renderCustomEditPreview();
+    }
+  };
+  
+  // 清空按钮
+  $('customClearBtn').onclick = () => {
+    customEditPoints = [];
+    renderCustomEditPreview();
+  };
+
+  // 勾选框改变时实时刷新预览
+  $('autoMirror').onchange = renderCustomEditPreview;
+
+  // 显示 Shift 扩展角度开关
+  $('showShiftAngles').onchange = (e) => {
+    $('dialContainer').classList.toggle('show-shift', e.target.checked);
+  };
+
+  // 键盘快捷键（适配 ADOFAI 键位，且支持退格键撤销，防止长按连发）
+  window.addEventListener('keydown', e => {
+    const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
+    
+    // 撤销快捷键（Backspace / Ctrl+Z / Cmd+Z）
+    if (!isInput) {
+      if (e.key === 'Backspace' || (e.ctrlKey && e.key.toLowerCase() === 'z') || (e.metaKey && e.key.toLowerCase() === 'z')) {
+        if (activeTab === 'D') {
+          e.preventDefault(); // 防止页面退后
+          $('customUndoBtn').click();
+        }
+        return;
+      }
+    }
+
+    if (activeTab !== 'D') return;
+    if (e.repeat) return; // 核心：如果按键处于长按产生的连发状态，直接拦截不处理
+
+    let angle = null;
+    const key = e.key.toUpperCase();
+
+    // 映射到 16 个按键
+    const keyMap = {
+      'D': 0, 'H': 30, 'E': 45, 'T': 60,
+      'W': 90, 'Y': 120, 'Q': 135, 'J': 150,
+      'A': 180, 'N': 210, 'Z': 225, 'V': 240,
+      'S': 270, 'B': 300, 'C': 315, 'M': 330
+    };
+
+    // 兼容方向键
+    if (key === 'ARROWUP' || e.key === 'ArrowUp') angle = 90;
+    else if (key === 'ARROWDOWN' || e.key === 'ArrowDown') angle = 270;
+    else if (key === 'ARROWLEFT' || e.key === 'ArrowLeft') angle = 180;
+    else if (key === 'ARROWRIGHT' || e.key === 'ArrowRight') angle = 0;
+    else if (keyMap[key] !== undefined) angle = keyMap[key];
+
+    if (angle !== null) {
+      e.preventDefault();
+      customEditPoints.push(angle);
+      renderCustomEditPreview();
+      followNewPoint(); // 触发边缘跟随
+    }
+  });
+
+  // ===== 摇杆模式绑定 =====
+  $('joystickToggle').onclick = () => setJoystickMode(!joystickMode);
+  $('joystickPlaceBtn').addEventListener('pointerdown', e => { e.preventDefault(); placeJoystickTrack(); });
+  $('joyUndoBtn').addEventListener('pointerdown', e => { e.preventDefault(); $('customUndoBtn').click(); });
+  const joyHit = $('joyHit');
+  if (joyHit) {
+    const joyMove = (ev) => { if(!joystickMode) return; setJoyAngle(joyAngleFromEvent(ev)); };
+    joyHit.addEventListener('pointerdown', ev => { if(!joystickMode) return; joyDragging = true; try{ joyHit.setPointerCapture(ev.pointerId); }catch(e){} joyMove(ev); ev.preventDefault(); });
+    joyHit.addEventListener('pointermove', ev => { if(joyDragging) joyMove(ev); });
+    const joyEnd = () => { joyDragging = false; };
+    joyHit.addEventListener('pointerup', joyEnd);
+    joyHit.addEventListener('pointercancel', joyEnd);
+  }
+
+  // ===== 悬浮角落摇杆绑定（左下角拖角，右下角放置/撤销） =====
+  const FJ_R = 30;
+  const floatJoy = $('floatJoy');
+  function floatJoyMove(ev){
+    if(!joystickMode) return;
+    const box = floatJoy.getBoundingClientRect();
+    const cx = box.left + box.width/2, cy = box.top + box.height/2;
+    let dx = ev.clientX - cx, dy = ev.clientY - cy;
+    const R = box.width/2 - 6;
+    const dist = Math.hypot(dx,dy);
+    if (dist > R){ dx = dx/dist*R; dy = dy/dist*R; }
+    setJoyAngle((Math.atan2(-dy, dx) * 180/Math.PI + 360) % 360);
+  }
+  let floatDrag = false;
+  floatJoy.addEventListener('pointerdown', ev => { if(!joystickMode) return; floatDrag=true; try{floatJoy.setPointerCapture(ev.pointerId);}catch(e){} floatJoyMove(ev); ev.preventDefault(); });
+  floatJoy.addEventListener('pointermove', ev => { if(floatDrag) floatJoyMove(ev); });
+  const floatEnd = () => { floatDrag=false; };
+  floatJoy.addEventListener('pointerup', floatEnd);
+  floatJoy.addEventListener('pointercancel', floatEnd);
+  $('floatPlace').addEventListener('pointerdown', e => { e.preventDefault(); placeJoystickTrack(); });
+  $('floatUndo').addEventListener('pointerdown',  e => { e.preventDefault(); $('customUndoBtn').click(); });
+  window.floatUpdateKnob = floatUpdateKnob;
+
+  // 自定义角度输入框：输入即驱动摇杆与预览朝向
+  const joyInp = $('joyAngleInput');
+  if (joyInp){
+    const applyInp = () => { const v = parseFloat(joyInp.value); if(!isNaN(v)) setJoyAngle(v); };
+    joyInp.addEventListener('input', applyInp);
+    joyInp.addEventListener('change', applyInp);
+    joyInp.addEventListener('keydown', e => e.stopPropagation()); // 输入时不触发全局快捷键
+  }
+
+  // 电脑端：预览框内长按右键指向即选角度，单击左键放置
+  const cpCv = $('cpCanvas');
+  function joyAngleFromCanvas(ev){
+    const r = cpCv.getBoundingClientRect();
+    const cx = r.left + r.width/2, cy = r.top + r.height/2;
+    let deg = Math.atan2(-(ev.clientY - cy), (ev.clientX - cx)) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    return deg;
+  }
+  cpCv.addEventListener('contextmenu', ev => { if(joystickMode && activeTab==='D') ev.preventDefault(); });
+  cpCv.addEventListener('mousedown', ev => {
+    if(!(joystickMode && activeTab==='D')) return;
+    if(ev.button === 2){ joyRightDown = true; setJoyAngle(joyAngleFromCanvas(ev)); ev.preventDefault(); }
+    else if(ev.button === 0){ if(joyRightDown) placeJoystickTrack(); }
+  });
+  window.addEventListener('mousemove', ev => { if(joyRightDown) setJoyAngle(joyAngleFromCanvas(ev)); });
+  window.addEventListener('mouseup', ev => { if(ev.button === 2) joyRightDown = false; });
+
+  // ===== 悬浮摇杆的电脑端自动隐藏：鼠标靠近预览图隐藏、离开显示；触摸预览图自动出现 =====
+  const cpWrap = $('customWrap');
+  if (cpWrap){
+    const insidePreview = (x, y) => {
+      const r = cpWrap.getBoundingClientRect();
+      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    };
+    // 跟随鼠标：只要收到 mousemove 就视为鼠标操作（手机接上键鼠同样会触发 mousemove），
+    // 于是把模式切回鼠标——鼠标进入/停在预览图=隐藏，离开=显示，与电脑完全一致。
+    window.addEventListener('mousemove', ev => {
+      joyUsingTouch = false;
+      joyMouseOverPreview = insidePreview(ev.clientX, ev.clientY);
+      joyApplyAutoHide();
+    });
+    cpWrap.addEventListener('mouseleave', () => {
+      if (joyUsingTouch) return;
+      joyMouseOverPreview = false; joyApplyAutoHide();
+    });
+    // 触屏：手指触到预览图 → 立刻切回「触摸模式」，摇杆自动出现并常显
+    cpWrap.addEventListener('touchstart', () => {
+      joyUsingTouch = true; joyMouseOverPreview = false; joyApplyAutoHide();
+    }, {passive:true});
+    // 兜底：任意触摸都视为本次以手指操作，切回触摸模式
+    window.addEventListener('touchstart', () => {
+      joyUsingTouch = true; joyMouseOverPreview = false; joyApplyAutoHide();
+    }, {passive:true});
+  }
+
+  // 绑定手绘画布的缩放/平移
+  bindZoomDrag($('cpCanvas'), customView, renderCustomEditPreview);
+  renderCustomEditPreview();
+
+  // ===== 修复：将 D 选项卡的面板参数与全局隐藏面板双向绑定 =====
+  $('customBpm').addEventListener('input', () => {
+    $('bpm').value = $('customBpm').value;
+  });
+  $('customSpeedMode').addEventListener('change', () => {
+    $('speedMode').value = $('customSpeedMode').value;
+  });
+  $('customCircle').addEventListener('change', () => {
+    const val = $('customCircle').value;
+    document.querySelector(`input[name="circle"][value="${val}"]`).checked = true;
+  });
+
+  // ===== D 选项卡专属「全局旋转」：改变时同步到底层 globalRotOffset 并实时重绘 =====
+  if ($('customGlobalRot') && $('globalRotOffset')) {
+    $('customGlobalRot').value = $('globalRotOffset').value;          // 初次与底层一致
+    $('customGlobalRot').addEventListener('input', () => {            // D 框 -> 底层 + 实时生效
+      $('globalRotOffset').value = $('customGlobalRot').value;
+      applyGlobalRot();
+    });
+    $('globalRotOffset').addEventListener('input', () => {           // 底层(A/B)改值 -> 回写 D 框
+      $('customGlobalRot').value = $('globalRotOffset').value;
+    });
+    $('globalRotOffset').addEventListener('change', () => {
+      $('customGlobalRot').value = $('globalRotOffset').value;
+    });
+  }
+  // ==========================================================
+}
+
+function bindTabs(){
+  document.querySelectorAll('.tabs button').forEach(btn => btn.onclick = () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b === btn));
+    $('panelA').classList.toggle('hidden', activeTab !== 'A');
+    $('panelB').classList.toggle('hidden', activeTab !== 'B');
+    try { updateBHint(); } catch (e){ }   // v4.1.0：切到 B 页时刷新手绘源提示
+    $('panelC').classList.toggle('hidden', activeTab !== 'C');
+    $('panelD').classList.toggle('hidden', activeTab !== 'D');
+    $('mainCard').classList.toggle('hidden', activeTab === 'C');
+    
+    const isD = activeTab === 'D';
+    const isC = activeTab === 'C';
+    
+    // 隐藏通用设置中的风格、旋转、随机种子和底部的内外圈单选框
+    $('wrapDir').classList.toggle('hidden', isD || isC);
+    $('wrapStyle').classList.toggle('hidden', isD || isC);
+    $('wrapRandomSeed').classList.toggle('hidden', isD || isC);
+    $('wrapRotOffset').classList.toggle('hidden', isD || isC);
+    $('wrapCircleRadio0').classList.toggle('hidden', isD);
+    $('wrapCircleRadio1').classList.toggle('hidden', isD);
+    
+    // 精准隐藏底部公共参数：通过 Select ID 找父节点 label
+    // D 选项卡为手绘，「智能防重复 / 去重窗口 / 去重强度 / 清空去重历史」整行及对应说明在 D 中无意义，隐藏
+    if($('rowAntiRepeat')) $('rowAntiRepeat').classList.toggle('hidden', isD);
+    if($('hintSubFamAnti')) $('hintSubFamAnti').classList.toggle('hidden', isD);
+
+    if($('bpm')) $('bpm').parentNode.classList.toggle('hidden', isD);
+    if($('speedMode')) $('speedMode').parentNode.classList.toggle('hidden', isD);
+    if($('precision')) $('precision').parentNode.classList.toggle('hidden', isD);
+  });
+}
+function init(){
+  buildDialUI(); // 初始化动态圆盘
+  bindTabs();
+  setupMainPreviewBinding();
+  setupImportPreviewBinding();
+  setupCustomTab();
+  renderMemoryList(); // 初始化渲染记忆列表
+
+  $('importBtn').onclick = () => $('fileInput').click();
+  $('fileInput').onchange = e => {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => { try {
+      const level = JSON.parse(ev.target.result);
+      if (!level.angleData) throw new Error('缺少 angleData 字段');
+      importState.raw = deepClone(level);
+      importState.savedSnows = [];
+      importState.insertedSnow = null;
+      importState.history = [];
+      const bpm = level.settings ? level.settings.bpm : 100;
+      const cnt = level.angleData.length;
+      $('fileInfo').textContent = '已导入：' + file.name + ' ｜ BPM ' + bpm + ' ｜ 轨道 ' + cnt;
+      $('fileInfo').style.color = '';
+      $('importOptions').classList.remove('hidden');
+      $('importPreviewCard').classList.remove('hidden');
+      $('insertHint').style.display = 'block';
+      $('bpm').value = bpm;
+      $('insertBtn').disabled = !state.angles.length;
+      $('exportToImport').disabled = false;
+      importView.fitted = false;
+      requestAnimationFrame(refreshImportPreview);
+    } catch (err){ $('fileInfo').textContent = '解析失败：' + err.message; $('fileInfo').style.color = '#e07070'; } };
+    reader.readAsText(file); e.target.value = ''; };
+
+  $('confirmOptions').onclick = () => {
+    if (!importState.raw){ alert('请先导入谱面文件'); return; }
+    const it = getInsertTrack();
+    const ia = getInitAngle();
+    if (importState.insertedSnow){
+      pushHistory();
+      importState.insertedSnow.insertTrack = it;
+      importState.insertedSnow.initAngle = ia;
+      importView.fitted = false;
+      refreshImportPreview({ track: it, count: importState.insertedSnow.angles.length, draft: true });
+      $('fileInfo').textContent = '✅ 草稿参数已更新（第 ' + it + ' 轨后 · 额外旋转 ' + ia + '°）';
+      $('fileInfo').style.color = '#a78bfa';
+    } else {
+      $('fileInfo').textContent = '✅ 参数已确认（第 ' + it + ' 轨后 · 额外旋转 ' + ia + '°），等待点击「插入雪花」';
+      $('fileInfo').style.color = '#2ea043';
+    }
+  };
+
+  $('resetImport').onclick = () => {
+    if (!importState.raw) return;
+    if (importState.savedSnows.length || importState.insertedSnow){
+      if (!confirm('确定要清空所有已保存的雪花和草稿吗？（可用「撤销上一步」恢复）')) return;
+    }
+    pushHistory();
+    importState.savedSnows = [];
+    importState.insertedSnow = null;
+    importView.fitted = false;
+    refreshImportPreview();
+    $('fileInfo').textContent = '已重置为导入时的状态（所有雪花已清除）';
+    $('fileInfo').style.color = '';
+  };
+
+  $('saveDraft').onclick = saveDraft;
+  $('undoStep').onclick = undoStep;
+
+  const copyPathBtn = $('copyPathBtn');
+  if (copyPathBtn) copyPathBtn.onclick = () => {
+    const v = $('downloadPathInput').value.trim();
+    if (!v){ alert('暂无可复制内容，请先执行导出下载'); return; }
+    copyText(v);
+  };
+
+  $('petals').onchange = () => { $('customPetals').disabled = $('petals').value !== 'custom'; };
+  $('customAngleMode').onchange = () => {
+    const on = $('customAngleMode').checked;
+    $('customAngleWrap').classList.toggle('hidden', !on);
+    $('precision').disabled = on; $('style').disabled = on;
+    updateCustomAngleHint(); };
+  $('perPetal').oninput = updateCustomAngleHint;
+  $('randomSeed').onchange = () => { $('seed').disabled = $('randomSeed').checked;
+    $('seed').placeholder = $('randomSeed').checked ? '' : '输入种子'; };
+
+  if ($('clearRepeatBtn')) $('clearRepeatBtn').onclick = () => { __recentSigs = [];
+    const sb = $('statBox'); if(sb) sb.textContent = '已清空去重历史。'; };
+  $('genBtn').onclick = generate;
+  $('customGenBtn').onclick = generate;
+  $('exportBtn').onclick = exportMain;
+  $('insertBtn').onclick = () => {
+    if (!state.angles.length){ alert('请先随机生成雪花'); return; }
+    if (!importState.raw){ alert('请先导入谱面文件'); return; }
+    insertSnowToPreview({ angles: state.angles, events: state.events, seed: state.seed });
+  };
+  $('exportToImport').onclick = () => exportToImport(null);
+  $('cGen').onclick = generateBatch;
+  $('cRefresh').onclick = generateBatch;
+
+  $('applyBpm').onclick = () => {
+    if (!state.angles.length){ alert('请先生成雪花'); return; }
+    const bpm = parseFloat($('bpm').value); if (isNaN(bpm) || bpm <= 0){ alert('BPM 无效'); return; }
+    state.bpm = bpm;
+    state.speedMode = getSpeedMode();
+    state.events = buildEvents(state.angles, bpm, state.circle, state.speedMode);
+    drawTrackCanvas($('mpCanvas'), state.angles, state.events, state.petalLens, state.styleFamily, mainView);
+    $('statBox').textContent = '速度已更新为 BPM ' + formatAngle(bpm) + ' (' + state.speedMode + ')，雪花形状不变，可继续导出'; };
+
+  $('copyAngles').onclick = () => copyText(state.angles.map(formatAngle).join(', '));
+  $('copyEvents').onclick = () => copyText(state.events.map(e => JSON.stringify(e)).join(',\n'));
+
+  // 造型子族：切换风格时重建子族列表；切换风格/子族时清空去重历史，避免刷不出新图
+  try {
+    rebuildSubFam();
+    $('style').addEventListener('change', () => { rebuildSubFam(); __clearSigs(); });
+    // v4.1.0：保真分配开关与总轨道数联动更新 B 面板提示
+    const hdFidEl = $('hdFidelity');
+    if (hdFidEl) hdFidEl.addEventListener('change', () => updateBHint());
+    const ttEl = $('totalTracks');
+    if (ttEl){ ttEl.addEventListener('input', () => updateBHint());
+               ttEl.addEventListener('change', () => updateBHint()); }
+    updateBHint();
+    $('subFam').addEventListener('change', () => __clearSigs());
+  } catch (e){ }
+  // 全局旋转：改数字立即重绘（实时生效），不必重新生成
+  try {
+    const gro = $('globalRotOffset');
+    gro.addEventListener('input', () => applyGlobalRot());
+    gro.addEventListener('change', () => applyGlobalRot());
+  } catch (e){ }
+
+  updateCustomAngleHint();
+}
+
+function updateCustomAngleHint(){
+  const n = parseInt($('perPetal').value, 10) || 0;
+  $('customAngleHint').textContent = '需要填写 ' + n + ' 个角度（等于每格轨道数）。'; }
+
+function copyText(t){
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(() => alert('已复制到剪贴板')).catch(() => fallbackCopy(t));
+  else fallbackCopy(t); }
+function fallbackCopy(t){
+  const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+  ta.select(); try { document.execCommand('copy'); alert('已复制到剪贴板'); }
+  catch(e){ alert('复制失败'); } document.body.removeChild(ta); }
+
+init();
+</script>
+</body>
+</html>
